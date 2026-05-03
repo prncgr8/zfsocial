@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Members — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:1000px;margin:0 auto;padding:20px 20px 80px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
+  <div class="page-hd" style="margin-bottom:0">
+    <h1>👥 All Members</h1>
+    <p>{{ total }} members · {{ new_today }} joined today</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    {% for s,l in [('joined','Newest'),('points','Top Points'),('visits','Most Visits'),('active','Active')] %}
+    <a href="{{ url_for('members', sort=s) }}" class="btn {{ 'btn-p' if sort==s else 'btn-g' }} btn-sm">{{ l }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="card">
+  <table class="tbl">
+    <thead><tr><th>#</th><th>Member</th><th>Joined</th><th>Last Active</th><th>Posts</th><th>Visits</th><th>Points</th><th>Balance</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for m in members %}
+    <tr>
+      <td style="color:var(--text3);font-size:13px;font-weight:700">
+        {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="av av-s" style="width:38px;height:38px;border-radius:11px;font-size:15px;flex-shrink:0">
+            {% if m.avatar %}<img src="/static/uploads/{{ m.avatar }}">{% else %}{{ m.username[0].upper() }}{% endif %}
+          </div>
+          <div>
+            <a href="{{ url_for('profile', username=m.username) }}" style="font-weight:600;font-size:13px;color:var(--text)">{{ m.fullname or m.username }}</a>
+            <div style="font-size:11px;color:var(--text3)">@{{ m.username }}{% if m.is_verified %} <i class="fas fa-check-circle" style="color:var(--accent)"></i>{% endif %}{% if m.is_admin %} <span class="badge bg-p" style="font-size:9px;padding:1px 5px">Admin</span>{% endif %}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--text3)">{{ m.joined_at[:10] }}</td>
+      <td style="font-size:12px;color:var(--text3)">{{ m.last_seen[:10] if m.last_seen else '-' }}</td>
+      <td><span class="badge bg-b">{{ m.post_count }}</span></td>
+      <td style="font-size:13px;color:var(--accent);font-weight:600">{{ m.total_visits }}</td>
+      <td style="font-weight:800;color:var(--gold);font-size:14px">{{ m.points }}</td>
+      <td style="font-weight:700;color:var(--green)">₽{{ "%.2f"|format(m.rub_balance) }}</td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <a href="{{ url_for('profile', username=m.username) }}" class="btn btn-g btn-xs"><i class="fas fa-user"></i></a>
+          {% if m.id != session.user_id %}
+          <a href="{{ url_for('chat', other_id=m.id) }}" class="btn btn-p btn-xs"><i class="fas fa-comment-dots"></i></a>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+</div>
+{% endblock %}

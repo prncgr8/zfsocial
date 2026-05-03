@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}{{ target.fullname or target.username }} — ZF Social{% endblock %}
+{% block extra_head %}
+<style>
+.prof-wrap{max-width:820px;margin:0 auto;padding:0 0 80px}
+.tab-bar{display:flex;border-bottom:1px solid var(--border);padding:0 20px;background:var(--card)}
+.tab-btn{padding:14px 18px;background:none;border:none;border-bottom:2.5px solid transparent;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:7px}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.on{color:var(--accent);border-bottom-color:var(--accent)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.photo-grid a img{width:100%;aspect-ratio:1;object-fit:cover;transition:.2s}
+.photo-grid a img:hover{opacity:.85}
+.stat-pill{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 20px;cursor:pointer}
+.stat-pill .sv{font-family:'Poppins',sans-serif;font-size:20px;font-weight:900}
+.stat-pill .sl{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="prof-wrap">
+  <!-- COVER -->
+  <div class="pcover">
+    {% if target.cover %}<img src="/static/uploads/{{ target.cover }}">{% endif %}
+    <div class="pav-wrap">
+      <div class="pav" style="display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:900;font-size:36px;color:#fff">
+        {% if target.avatar %}<img src="/static/uploads/{{ target.avatar }}">
+        {% else %}{{ target.username[0].upper() }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE INFO -->
+  <div class="card" style="border-radius:0 0 16px 16px;border-top:none">
+    <div style="padding:58px 24px 16px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <h2 style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px">
+          {{ target.fullname or target.username }}
+          {% if target.is_verified %}<i class="fas fa-check-circle" style="color:var(--accent);font-size:18px"></i>{% endif %}
+          {% if target.is_admin %}<span class="badge bg-p" style="font-size:11px">Admin</span>{% endif %}
+        </h2>
+        <div style="font-size:14px;color:var(--text3);margin-top:2px">@{{ target.username }}</div>
+        {% if target.bio %}<p style="font-size:14px;color:var(--text2);margin-top:10px;max-width:440px;line-height:1.7">{{ target.bio }}</p>{% endif %}
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px">
+          {% if target.location %}<span style="font-size:13px;color:var(--text3)"><i class="fas fa-map-marker-alt" style="color:var(--red)"></i> {{ target.location }}</span>{% endif %}
+          {% if target.website %}<a href="{{ target.website }}" target="_blank" style="font-size:13px;color:var(--accent)"><i class="fas fa-link"></i> Website</a>{% endif %}
+          <span style="font-size:13px;color:var(--text3)"><i class="fas fa-calendar" style="color:var(--accent)"></i> Joined {{ target.joined_at[:10] }}</span>
+        </div>
+        <div style="display:flex;gap:0;margin-top:14px">
+          <div class="stat-pill"><span class="sv">{{ posts|length }}</span><span class="sl">Posts</span></div>
+          <div class="stat-pill"><span class="sv">{{ friends_count }}</span><span class="sl">Friends</span></div>
+          <div class="stat-pill"><span class="sv">{{ followers_count }}</span><span class="sl">Followers</span></div>
+          <div class="stat-pill"><span class="sv">{{ following_count }}</span><span class="sl">Following</span></div>
+        </div>
+      </div>
+      <!-- ACTIONS -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        {% if target.id == session.user_id %}
+          <a href="{{ url_for('edit_profile') }}" class="btn btn-g btn-sm"><i class="fas fa-edit"></i>Edit Profile</a>
+        {% else %}
+          {% set fs = friend_status(session.user_id, target.id) %}
+          {% if fs and fs['status'] == 'accepted' %}
+            <a href="{{ url_for('friend_action', action='unfriend', other_id=target.id) }}" class="btn btn-g btn-sm"><i class="fas fa-user-check"></i>Friends</a>
+          {% elif fs and fs['sender_id'] == session.user_id %}
+            <a href="{{ url_for('friend_action', action='cancel', other_id=target.id) }}" class="btn btn-g btn-sm"><i class="fas fa-user-clock"></i>Requested</a>
+          {% elif fs and fs['receiver_id'] == session.user_id %}
+            <a href="{{ url_for('friend_action', action='accept', other_id=target.id) }}" class="btn btn-p btn-sm"><i class="fas fa-check"></i>Accept</a>
+          {% else %}
+            <a href="{{ url_for('friend_action', action='add', other_id=target.id) }}" class="btn btn-p btn-sm"><i class="fas fa-user-plus"></i>Add Friend</a>
+          {% endif %}
+          <form method="POST" action="{{ url_for('toggle_follow', other_id=target.id) }}" style="display:inline">
+            <button class="btn {{ 'btn-g' if is_following else 'btn-o' }} btn-sm">
+              <i class="fas fa-{{ 'user-minus' if is_following else 'rss' }}"></i>{{ 'Unfollow' if is_following else 'Follow' }}
+            </button>
+          </form>
+          <a href="{{ url_for('chat', other_id=target.id) }}" class="btn btn-g btn-sm"><i class="fas fa-comment-dots"></i>Message</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab-btn on" onclick="showTab('posts',this)" id="tb-posts"><i class="fas fa-stream"></i>Posts</button>
+      <button class="tab-btn" onclick="showTab('photos',this)" id="tb-photos"><i class="fas fa-images"></i>Photos</button>
+      <button class="tab-btn" onclick="showTab('about',this)" id="tb-about"><i class="fas fa-info-circle"></i>About</button>
+    </div>
+  </div>
+
+  <!-- POSTS TAB -->
+  <div id="tab-posts" style="margin-top:14px">
+    {% if target.id == session.user_id %}
+    <div class="compose-card">
+      <div class="compose-top">
+        <div class="av av-r" style="width:42px;height:42px;font-size:16px">
+          {% if u.avatar %}<img src="/static/uploads/{{ u.avatar }}">{% else %}{{ u.username[0].upper() }}{% endif %}
+        </div>
+        <input class="compose-inp" placeholder="Share something..." onclick="document.getElementById('prof-post-modal').classList.add('on')" readonly>
+      </div>
+    </div>
+    {% endif %}
+    {% for p in posts %}
+    <div class="post-card" style="margin-bottom:14px">
+      <div class="ph">
+        <div class="av av-s" style="width:44px;height:44px;font-size:18px;border-radius:13px">
+          {% if target.avatar %}<img src="/static/uploads/{{ target.avatar }}">{% else %}{{ target.username[0].upper() }}{% endif %}
+        </div>
+        <div class="pmeta">
+          <div class="pname">{{ target.fullname or target.username }}{% if target.is_verified %}<i class="fas fa-check-circle vbadge"></i>{% endif %}</div>
+          <div class="ptime">{{ p.created_at[:16] }}</div>
+        </div>
+        {% if target.id == session.user_id or session.is_admin %}
+        <a href="{{ url_for('delete_post', pid=p.id) }}" onclick="return confirm('Delete?')" style="margin-left:auto" class="btn btn-d btn-xs"><i class="fas fa-trash"></i></a>
+        {% endif %}
+      </div>
+      <div class="pb">{% if p.content %}<p>{{ p.content }}</p>{% endif %}</div>
+      {% if p.image %}<img src="/static/uploads/{{ p.image }}" class="post-img" loading="lazy">{% endif %}
+      <div class="post-acts">
+        <button class="pab {{ 'liked' if p.my_react }}" onclick="qReact({{ p.id }},this)">
+          <i class="fas fa-thumbs-up"></i><span id="plc-{{ p.id }}">{{ p.like_count }}</span>
+        </button>
+        <a href="{{ url_for('view_post', pid=p.id) }}" class="pab"><i class="fas fa-comment-alt"></i>{{ p.comment_count }}</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="card cbody" style="text-align:center;padding:48px;color:var(--text3)">
+      <i class="fas fa-stream" style="font-size:40px;opacity:.2;margin-bottom:14px;display:block"></i>
+      <p>No posts yet</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- PHOTOS TAB -->
+  <div id="tab-photos" style="display:none;margin-top:14px">
+    <div class="card cbody" style="padding:4px">
+      {% if photos %}
+      <div class="photo-grid">
+        {% for p in photos %}
+        <a href="{{ url_for('view_post', pid=p.id) }}">
+          <img src="/static/uploads/{{ p.image }}" loading="lazy">
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:48px;color:var(--text3)"><p>No photos yet</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ABOUT TAB -->
+  <div id="tab-about" style="display:none;margin-top:14px">
+    <div class="card cbody">
+      <h3 style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;margin-bottom:18px">About {{ target.fullname or target.username }}</h3>
+      {% set rows = [('fa-user','Full Name',target.fullname),('fa-at','Username',target.username),('fa-envelope','Email',target.email if target.id==session.user_id else '—'),('fa-map-marker-alt','Location',target.location),('fa-link','Website',target.website),('fa-venus-mars','Gender',target.gender),('fa-birthday-cake','Birthday',target.dob),('fa-calendar','Joined',target.joined_at[:10])] %}
+      {% for icon,lbl,val in rows %}
+      {% if val %}
+      <div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--border)">
+        <i class="fas {{ icon }}" style="width:18px;color:var(--accent);font-size:15px"></i>
+        <span style="color:var(--text3);font-size:13px;min-width:80px">{{ lbl }}</span>
+        <span style="font-size:14px;color:var(--text)">{{ val }}</span>
+      </div>
+      {% endif %}
+      {% endfor %}
+      <div style="display:flex;align-items:center;gap:14px;padding:11px 0">
+        <i class="fas fa-coins" style="width:18px;color:var(--gold);font-size:15px"></i>
+        <span style="color:var(--text3);font-size:13px;min-width:80px">Points</span>
+        <span style="font-size:14px;font-weight:700;color:var(--gold)">{{ target.points }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Post modal for own profile -->
+<div class="mbg" id="prof-post-modal">
+  <div class="mbox">
+    <div class="mhead"><h3>Create Post</h3><button class="mcls" onclick="document.getElementById('prof-post-modal').classList.remove('on')"><i class="fas fa-times"></i></button></div>
+    <div class="mbody">
+      <form method="POST" action="{{ url_for('create_post') }}" enctype="multipart/form-data">
+        <textarea name="content" class="fc" placeholder="What's on your mind?" rows="4" style="margin-bottom:12px"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <label class="btn btn-g btn-sm" style="cursor:pointer"><i class="fas fa-image" style="color:var(--green)"></i>Photo<input type="file" name="image" accept="image/*" style="display:none"></label>
+          <button type="submit" class="btn btn-p btn-sm"><i class="fas fa-paper-plane"></i>Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+function showTab(t,btn){
+  ['posts','photos','about'].forEach(x=>{
+    document.getElementById('tab-'+x).style.display=x===t?'block':'none';
+    document.getElementById('tb-'+x).classList.toggle('on',x===t);
+  });
+}
+async function qReact(pid,btn){
+  const r=await fetch('/like/'+pid,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'like'})});
+  const d=await r.json();
+  document.getElementById('plc-'+pid).textContent=d.count;
+  btn.classList.toggle('liked',d.action!=='unliked');
+}
+</script>
+{% endblock %}

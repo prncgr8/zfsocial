@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Saved Posts — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:680px;margin:0 auto;padding:20px 20px 80px">
+<div class="page-hd"><h1>🔖 Saved Posts</h1><p>Posts you've bookmarked</p></div>
+{% for p in posts %}
+<div class="post-card">
+  <div class="ph">
+    <a href="{{ url_for('profile',username=p.username) }}" class="av av-s" style="width:44px;height:44px;border-radius:13px;font-size:18px">
+      {% if p.avatar %}<img src="/static/uploads/{{ p.avatar }}">{% else %}{{ p.username[0].upper() }}{% endif %}
+    </a>
+    <div class="pmeta"><div class="pname"><a href="{{ url_for('profile',username=p.username) }}" style="color:var(--text)">{{ p.fullname or p.username }}</a>{% if p.is_verified %}<i class="fas fa-check-circle vbadge"></i>{% endif %}</div><div class="ptime">{{ p.created_at[:16] }}</div></div>
+    <form method="POST" action="{{ url_for('save_post', pid=p.id) }}" style="margin-left:auto"><button type="submit" class="btn btn-d btn-xs"><i class="fas fa-bookmark"></i>Unsave</button></form>
+  </div>
+  <div class="pb">{% if p.content %}<p>{{ p.content }}</p>{% endif %}</div>
+  {% if p.image %}<img src="/static/uploads/{{ p.image }}" class="post-img" loading="lazy">{% endif %}
+  <div class="post-acts">
+    <button class="pab {{ 'liked' if p.my_react }}" onclick="svReact({{ p.id }},this)"><i class="fas fa-thumbs-up"></i><span id="svlc-{{ p.id }}">{{ p.like_count }}</span></button>
+    <a href="{{ url_for('view_post',pid=p.id) }}" class="pab"><i class="fas fa-comment-alt"></i>Comments</a>
+  </div>
+</div>
+{% else %}
+<div class="card cbody" style="text-align:center;padding:56px">
+  <i class="fas fa-bookmark" style="font-size:48px;color:var(--accent);opacity:.2;margin-bottom:16px;display:block"></i>
+  <h3 style="font-family:'Poppins',sans-serif;font-size:18px;margin-bottom:8px">No Saved Posts</h3>
+  <p style="color:var(--text3)">Bookmark posts by clicking the save button on any post</p>
+</div>
+{% endfor %}
+</div>
+<script>
+async function svReact(pid,btn){
+  const r=await fetch('/like/'+pid,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'like'})});
+  const d=await r.json();document.getElementById('svlc-'+pid).textContent=d.count;
+  btn.classList.toggle('liked',d.action!=='unliked');
+}
+</script>
+{% endblock %}

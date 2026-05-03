@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}ZF Social — Connect, Share & Earn{% endblock %}
+{% block public_content %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZF Social — Connect, Share & Earn Rubles</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+[data-theme="dark"]{--bg:#0d0f14;--bg2:#12151c;--bg3:#181c27;--bg4:#1f2435;--border:#252c3e;--border2:#2e3650;--accent:#5b7fff;--gold:#fbbf24;--green:#10b981;--red:#f43f5e;--purple:#a78bfa;--text:#eef0f6;--text2:#8892aa;--text3:#4d5875;--card:#12151c;--sh:0 8px 40px rgba(0,0,0,.5);--grad:linear-gradient(135deg,#5b7fff,#a78bfa)}
+[data-theme="light"]{--bg:#f1f3f9;--bg2:#fff;--bg3:#f7f8fc;--bg4:#eef0f6;--border:#e2e5ef;--border2:#d0d4e4;--accent:#4f6ef0;--gold:#d97706;--green:#059669;--red:#e11d48;--purple:#7c3aed;--text:#1a1d2e;--text2:#5c6480;--text3:#9aa0b8;--card:#fff;--sh:0 4px 20px rgba(0,0,0,.1);--grad:linear-gradient(135deg,#4f6ef0,#7c3aed)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:60px;display:flex;align-items:center;padding:0 5%;background:rgba(13,15,20,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(20px)}
+.n-logo{display:flex;align-items:center;gap:10px}
+.n-icon{width:36px;height:36px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:900;font-size:14px;color:#fff;box-shadow:0 0 20px rgba(91,127,255,.35)}
+.n-name{font-family:'Poppins',sans-serif;font-weight:900;font-size:19px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.n-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.n-theme{background:var(--bg3);border:1px solid var(--border2);border-radius:99px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:10px;font-weight:600;font-size:14px;border:none;cursor:pointer;transition:all .2s}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 4px 16px rgba(91,127,255,.35)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(91,127,255,.5)}
+.btn-g{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-g:hover{background:var(--bg4)}
+.btn-lg{padding:14px 32px;font-size:15px;border-radius:13px}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 5% 60px;position:relative;overflow:hidden}
+.hero-glow{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(91,127,255,.07) 0%,rgba(167,139,250,.04) 40%,transparent 70%);pointer-events:none}
+.hero-pill{display:inline-flex;align-items:center;gap:9px;background:rgba(91,127,255,.1);border:1px solid rgba(91,127,255,.2);color:var(--accent);padding:7px 18px;border-radius:99px;font-size:13px;font-weight:600;margin-bottom:28px}
+.hero h1{font-family:'Poppins',sans-serif;font-size:clamp(42px,7vw,88px);font-weight:900;line-height:1.04;letter-spacing:-2.5px;margin-bottom:22px}
+.hero h1 .t1{color:var(--text)}
+.hero h1 .t2{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:18px;color:var(--text2);max-width:540px;line-height:1.8;margin-bottom:40px}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:60px}
+.hero-btns .btn-lg{font-size:15px}
+/* Stats bar */
+.stats-bar{display:flex;gap:0;background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.stat-item{flex:1;padding:22px 28px;text-align:center;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'Poppins',sans-serif;font-size:30px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-lbl{font-size:12px;color:var(--text3);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+
+/* FEATURES */
+.features{padding:90px 5%;max-width:1200px;margin:0 auto}
+.sec-lbl{text-align:center;color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}
+.sec-h{text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(28px,4vw,46px);font-weight:900;margin-bottom:52px}
+.sec-h span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;transition:all .25s;position:relative;overflow:hidden}
+.fc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad);transform:scaleX(0);transition:transform .3s}
+.fc:hover{border-color:rgba(91,127,255,.3);transform:translateY(-5px);box-shadow:0 12px 40px rgba(91,127,255,.15)}
+.fc:hover::before{transform:scaleX(1)}
+.fi{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}
+.fc h3{font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;margin-bottom:9px}
+.fc p{color:var(--text2);font-size:14px;line-height:1.75}
+
+/* HOW IT WORKS */
+.how{padding:90px 5%;background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1000px;margin:0 auto}
+.step{text-align:center;padding:24px 16px}
+.snum{width:56px;height:56px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-family:'Poppins',sans-serif;font-weight:900;font-size:22px;color:#fff;box-shadow:0 6px 20px rgba(91,127,255,.35)}
+.step h4{font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;margin-bottom:9px}
+.step p{color:var(--text2);font-size:13px;line-height:1.75}
+
+/* POINTS SECTION */
+.pts-section{padding:90px 5%;max-width:900px;margin:0 auto;text-align:center}
+.pts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:40px 0}
+.pt-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 16px}
+.pt-icon{font-size:28px;margin-bottom:12px}
+.pt-pts{font-family:'Poppins',sans-serif;font-size:26px;font-weight:900}
+.pt-lbl{font-size:12px;color:var(--text3);margin-top:4px;font-weight:600}
+.pts-rate-box{background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(91,127,255,.08));border:1px solid rgba(16,185,129,.2);border-radius:16px;padding:24px 32px;display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:20px}
+.prb-item{text-align:center}
+.prb-val{font-family:'Poppins',sans-serif;font-size:26px;font-weight:900}
+.prb-lbl{font-size:12px;color:var(--text3);margin-top:4px;font-weight:600}
+
+/* CTA */
+.cta{padding:90px 5%;text-align:center}
+.cta-box{max-width:700px;margin:0 auto;background:linear-gradient(135deg,rgba(91,127,255,.08),rgba(167,139,250,.05));border:1px solid rgba(91,127,255,.2);border-radius:24px;padding:64px 48px}
+.cta-box h2{font-family:'Poppins',sans-serif;font-size:40px;font-weight:900;margin-bottom:16px}
+.cta-box p{color:var(--text2);font-size:16px;margin-bottom:36px;line-height:1.7}
+
+footer{padding:28px 5%;border-top:1px solid var(--border);text-align:center;color:var(--text3);font-size:13px}
+
+@media(max-width:768px){.feat-grid{grid-template-columns:1fr 1fr}.steps,.pts-grid{grid-template-columns:1fr 1fr}.stats-bar{flex-wrap:wrap}.stat-item{flex:0 0 50%;border-bottom:1px solid var(--border)}}
+@media(max-width:480px){.feat-grid,.steps,.pts-grid{grid-template-columns:1fr}.hero-btns .btn{width:100%;justify-content:center}.cta-box{padding:40px 24px}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#" class="n-logo"><div class="n-icon">ZF</div><span class="n-name">ZF Social</span></a>
+  <div class="n-right">
+    <button class="n-theme" onclick="toggleTheme()" id="theme-btn">🌙 Dark</button>
+    <a href="{{ url_for('login') }}" class="btn btn-g" style="padding:8px 18px;font-size:13px">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-p" style="padding:8px 18px;font-size:13px">Join Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-pill"><i class="fas fa-bolt"></i>Social Media + Traffic Exchange + Earn Rubles</div>
+  <h1><span class="t1">Connect, Share &</span><br><span class="t2">Earn Real ₽ Rubles</span></h1>
+  <p>Pakistan ka pehla social platform jahan aap posts, likes aur comments se points kamate hain aur real Russian Rubles withdraw karte hain.</p>
+  <div class="hero-btns">
+    <a href="{{ url_for('register') }}" class="btn btn-p btn-lg"><i class="fas fa-rocket"></i>Start Free — 100 pts Gift</a>
+    <a href="{{ url_for('login') }}" class="btn btn-g btn-lg"><i class="fas fa-sign-in-alt"></i>Login</a>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">{{ stats.users }}+</div><div class="stat-lbl">Members</div></div>
+    <div class="stat-item"><div class="stat-num">{{ stats.posts }}+</div><div class="stat-lbl">Posts</div></div>
+    <div class="stat-item"><div class="stat-num">{{ stats.visits }}+</div><div class="stat-lbl">Site Visits</div></div>
+    <div class="stat-item"><div class="stat-num">₽1</div><div class="stat-lbl">Per 1000 pts</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="sec-lbl">Platform Features</div>
+  <h2 class="sec-h">Sab kuch <span>Ek Jagah</span></h2>
+  <div class="feat-grid">
+    <div class="fc"><div class="fi" style="background:rgba(91,127,255,.12);color:var(--accent)"><i class="fas fa-stream"></i></div><h3>Social News Feed</h3><p>Posts, photos, stories, reactions aur comments — Facebook jaisi social experience.</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(16,185,129,.1);color:var(--green)"><i class="fas fa-coins"></i></div><h3>Points Har Jagah</h3><p>Post karo +15, Like karo +5, Comment karo +10 points. Har action pe earn karo!</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(167,139,250,.1);color:var(--purple)"><i class="fas fa-comment-dots"></i></div><h3>Live Messenger</h3><p>Real-time private chat system. Friends se directly baat karo bina page reload ke.</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(251,191,36,.1);color:var(--gold)"><i class="fas fa-globe"></i></div><h3>Traffic Exchange</h3><p>Apni website submit karo aur real visitors pao. Dusron ki sites visit karo points kamao.</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(244,63,94,.1);color:var(--red)"><i class="fas fa-users"></i></div><h3>Groups & Communities</h3><p>Apni community banao ya existing groups join karo. Posts share karo community mein.</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(91,127,255,.12);color:var(--accent)"><i class="fas fa-wallet"></i></div><h3>Payeer Withdrawal</h3><p>1000 points = ₽1 Ruble. Minimum ₽50 withdraw karo apne Payeer account mein.</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(16,185,129,.1);color:var(--green)"><i class="fas fa-camera"></i></div><h3>Stories (24hr)</h3><p>24 ghante wali stories share karo. Automatically expire ho jaati hain.</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(167,139,250,.1);color:var(--purple)"><i class="fas fa-gift"></i></div><h3>Referral Program</h3><p>Dost ko invite karo, aapko +100 points aur unhe +50 bonus points milenge.</p></div>
+    <div class="fc"><div class="fi" style="background:rgba(251,191,36,.1);color:var(--gold)"><i class="fas fa-moon"></i></div><h3>Dark &amp; Light Mode</h3><p>Apni pasand ki theme choose karo. Dark mode ya Light mode dono available hain.</p></div>
+  </div>
+</section>
+
+<!-- POINTS SECTION -->
+<section class="pts-section">
+  <div class="sec-lbl">Earning System</div>
+  <h2 class="sec-h">Points Kaise <span>Kamate Hain?</span></h2>
+  <div class="pts-grid">
+    <div class="pt-card"><div class="pt-icon">✍️</div><div class="pt-pts" style="color:var(--accent)">+15</div><div class="pt-lbl">Post Banao</div></div>
+    <div class="pt-card"><div class="pt-icon">👍</div><div class="pt-pts" style="color:var(--red)">+5</div><div class="pt-lbl">Like Karo</div></div>
+    <div class="pt-card"><div class="pt-icon">💬</div><div class="pt-pts" style="color:var(--green)">+10</div><div class="pt-lbl">Comment Karo</div></div>
+    <div class="pt-card"><div class="pt-icon">🌐</div><div class="pt-pts" style="color:var(--gold)">+1</div><div class="pt-lbl">Site Visit</div></div>
+  </div>
+  <div class="pts-rate-box">
+    <div class="prb-item"><div class="prb-val" style="color:var(--gold)">1,000 pts</div><div class="prb-lbl">Points</div></div>
+    <div style="font-size:28px;color:var(--text3)">=</div>
+    <div class="prb-item"><div class="prb-val" style="color:var(--green)">₽ 1.00</div><div class="prb-lbl">Russian Ruble</div></div>
+    <div style="width:1px;height:50px;background:var(--border)"></div>
+    <div class="prb-item"><div class="prb-val" style="color:var(--accent)">₽ 50</div><div class="prb-lbl">Min Withdrawal</div></div>
+    <div class="prb-item"><div class="prb-val" style="color:var(--purple)">Payeer</div><div class="prb-lbl">Withdrawal Method</div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="sec-lbl" style="text-align:center;margin-bottom:12px">Getting Started</div>
+  <h2 style="text-align:center;font-family:'Poppins',sans-serif;font-size:38px;font-weight:900;margin-bottom:48px">4 Asaan Steps</h2>
+  <div class="steps">
+    <div class="step"><div class="snum">1</div><h4>Register Karo</h4><p>Free account banao aur 100 welcome points pao. Koi payment nahi.</p></div>
+    <div class="step"><div class="snum">2</div><h4>Post & Interact</h4><p>Posts likho, likes do, comments karo — har action pe points milte hain.</p></div>
+    <div class="step"><div class="snum">3</div><h4>Surf Websites</h4><p>Members ki sites 30 seconds visit karo aur points kamao.</p></div>
+    <div class="step"><div class="snum">4</div><h4>Withdraw Karo</h4><p>Points ko Rubles mein convert karo aur Payeer mein bhejo.</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-box">
+    <h2>Abhi Join Karo! 🚀</h2>
+    <p>Free account banao, 100 points pao aur ZF Social community ka hissa bano. Aaj se hi earning start karo!</p>
+    <a href="{{ url_for('register') }}" class="btn btn-p btn-lg"><i class="fas fa-user-plus"></i>Free Account Banao</a>
+  </div>
+</section>
+
+<footer>© 2025 ZF Social — Social Network + Traffic Exchange · All Rights Reserved</footer>
+
+<script>
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const btn=document.getElementById('theme-btn');
+  if(btn)btn.textContent=t==='dark'?'☀️ Light':'🌙 Dark';
+  localStorage.setItem('zf-theme',t);
+}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+(()=>{applyTheme(localStorage.getItem('zf-theme')||'dark');})();
+</script>
+</body>
+</html>
+{% endblock %}

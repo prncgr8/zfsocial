@@ -1,0 +1,453 @@
+{% extends 'base.html' %}
+{% block title %}Home — ZF Social{% endblock %}
+{% block extra_head %}
+<style>
+.feed-wrap{max-width:680px;margin:0 auto;padding:18px 20px 90px}
+.comments-area{padding:0 14px 12px;border-top:1px solid var(--border)}
+.cm-item{display:flex;gap:10px;margin-top:11px}
+.cm-bubble{background:var(--bg3);border-radius:13px;padding:10px 14px;flex:1;border:1px solid var(--border)}
+.cm-bubble .cname{font-size:13px;font-weight:600;margin-bottom:3px;color:var(--text)}
+.cm-bubble .ctext{font-size:13px;color:var(--text2);line-height:1.55}
+.cm-bubble .ctime{font-size:11px;color:var(--text3);margin-top:4px}
+.cm-form{display:flex;gap:9px;margin-top:11px;align-items:center}
+.cm-form input{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:12px;padding:9px 16px;font-size:13px;color:var(--text);outline:none;transition:.2s}
+.cm-form input:focus{border-color:var(--accent)}
+.cm-form input::placeholder{color:var(--text3)}
+.cm-send{width:36px;height:36px;background:var(--grad);border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(91,127,255,.4);transition:.18s}
+.cm-send:hover{transform:scale(1.1)}
+.story-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:700;align-items:center;justify-content:center}
+.story-modal.on{display:flex}
+.story-inner{position:relative;max-width:420px;width:92%}
+.story-inner img{width:100%;border-radius:18px;max-height:78vh;object-fit:contain}
+.story-close-btn{position:absolute;top:-44px;right:0;color:#fff;font-size:22px;cursor:pointer;background:rgba(255,255,255,.12);border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.18s}
+.story-close-btn:hover{background:rgba(255,255,255,.22)}
+.story-prog{height:3px;background:rgba(255,255,255,.25);border-radius:99px;margin-bottom:14px;overflow:hidden}
+.story-prog-fill{height:100%;background:#fff;border-radius:99px;width:0;transition:width 5s linear}
+.story-user-label{color:#fff;font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.story-caption{color:rgba(255,255,255,.75);font-size:13px;margin-top:10px;text-align:center}
+.earn-banner{
+  background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(91,127,255,.08));
+  border:1px solid rgba(16,185,129,.2);
+  border-radius:14px;padding:11px 16px;margin-bottom:14px;
+  display:flex;align-items:center;gap:12px;
+}
+.earn-banner i{font-size:20px;color:var(--gold)}
+.earn-banner span{font-size:13px;color:var(--text2)}
+.earn-banner strong{color:var(--green)}
+</style>
+{% endblock %}
+{% block content %}
+<div class="feed-wrap">
+
+  <!-- STORIES -->
+  <div class="story-outer">
+    <div class="sbar">
+      <div class="si sadd" onclick="document.getElementById('story-upload').click()">
+        <div class="sring"><div class="sin">+</div></div>
+        <span>Add Story</span>
+      </div>
+      <form id="story-form" method="POST" action="{{ url_for('add_story') }}" enctype="multipart/form-data" style="display:none">
+        <input type="file" id="story-upload" name="image" accept="image/*" onchange="this.form.submit()">
+      </form>
+      {% for s in stories %}
+      <div class="si" onclick="openStory('{{ url_for('static',filename='uploads/'+s.image) }}','{{ s.username }}','{{ s.caption or '' }}')">
+        <div class="sring"><div class="sin"><img src="{{ url_for('static',filename='uploads/'+s.image) }}"></div></div>
+        <span>{{ s.username }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- COMPOSE BOX -->
+  <div class="compose-card">
+    <div class="compose-top">
+      <div class="av av-r" style="width:42px;height:42px;font-size:16px">
+        {% if u.avatar %}<img src="/static/uploads/{{ u.avatar }}">{% else %}{{ u.username[0].upper() }}{% endif %}
+      </div>
+      <input class="compose-inp" placeholder="What's on your mind, {{ u.fullname or u.username }}?" onclick="openCompose()" readonly>
+    </div>
+    <div class="compose-btns">
+      <button class="cb" onclick="openCompose('photo')"><i class="fas fa-image" style="color:#10b981;font-size:15px"></i>Photo</button>
+      <button class="cb" onclick="openCompose('feeling')"><i class="fas fa-smile" style="color:var(--gold);font-size:15px"></i>Feeling</button>
+      <button class="cb" onclick="openCompose('location')"><i class="fas fa-map-marker-alt" style="color:var(--red);font-size:15px"></i>Location</button>
+    </div>
+  </div>
+
+  <!-- EARNINGS BANNER -->
+  {% if today_pts > 0 %}
+  <div class="earn-banner">
+    <i class="fas fa-fire"></i>
+    <span>Today earned <strong>+{{ today_pts }} points</strong> from surfing!</span>
+    <a href="{{ url_for('surf') }}" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--accent)">Earn more →</a>
+  </div>
+  {% endif %}
+
+  <!-- POSTS -->
+  {% for p in posts %}
+  <div class="post-card" id="pc-{{ p.id }}">
+    <!-- Header -->
+    <div class="ph">
+      <a href="{{ url_for('profile', username=p.username) }}" class="av av-s" style="width:44px;height:44px;font-size:18px;border-radius:13px">
+        {% if p.avatar %}<img src="/static/uploads/{{ p.avatar }}">{% else %}{{ p.username[0].upper() }}{% endif %}
+      </a>
+      <div class="pmeta">
+        <div class="pname">
+          <a href="{{ url_for('profile',username=p.username) }}" style="color:var(--text)">{{ p.fullname or p.username }}</a>
+          {% if p.is_verified %}<i class="fas fa-check-circle vbadge"></i>{% endif %}
+          {% if p.feeling %}<span style="color:var(--text3);font-weight:400;font-size:13px"> is feeling {{ p.feeling }}</span>{% endif %}
+        </div>
+        <div class="ptime">
+          <span class="pprivacy"><i class="fas fa-{{ 'globe' if p.privacy=='public' else 'users' if p.privacy=='friends' else 'lock' }}" style="font-size:9px"></i>{{ p.privacy.title() }}</span>
+          <span>·</span>
+          <span>{{ p.created_at[:16] }}</span>
+          {% if p.location %}<span>· <i class="fas fa-map-marker-alt" style="color:var(--red)"></i> {{ p.location }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="dd" style="margin-left:auto">
+        <button class="pmb" data-tog><i class="fas fa-ellipsis-h"></i></button>
+        <div class="dd-menu">
+          <button class="ddi" onclick="doSave({{ p.id }},this)"><i class="fas fa-bookmark"></i>{{ 'Unsave' if p.is_saved else 'Save Post' }}</button>
+          <button class="ddi" onclick="copyLink('{{ url_for('view_post',pid=p.id,_external=True) }}')"><i class="fas fa-link"></i>Copy Link</button>
+          {% if p.user_id == session.user_id or session.is_admin %}
+          <div style="height:1px;background:var(--border);margin:5px 0"></div>
+          <a href="{{ url_for('delete_post',pid=p.id) }}" class="ddi danger" onclick="return confirm('Delete this post?')"><i class="fas fa-trash"></i>Delete</a>
+          {% else %}
+          <button class="ddi danger" onclick="reportIt({{ p.id }})"><i class="fas fa-flag"></i>Report</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="pb">{% if p.content %}<p>{{ p.content }}</p>{% endif %}</div>
+    {% if p.image %}
+    <div class="post-img-wrap">
+      <img src="{{ url_for('static',filename='uploads/'+p.image) }}" class="post-img" loading="lazy">
+    </div>
+    {% endif %}
+
+    <!-- Reaction counts -->
+    {% if p.like_count > 0 %}
+    <div class="react-bar">
+      <span style="display:flex;align-items:center;gap:5px">
+        <span style="background:var(--grad);width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px">👍</span>
+        {{ p.like_count }} reaction{{ 's' if p.like_count!=1 }}
+      </span>
+      <span>{{ p.comment_count }} comment{{ 's' if p.comment_count!=1 }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="post-acts">
+      <div class="react-wrap">
+        <button class="pab {{ 'liked' if p.my_react }}" id="lbtn-{{ p.id }}"
+          onmouseenter="showR({{ p.id }})" onmouseleave="hideR({{ p.id }})"
+          onclick="doReact({{ p.id }},'like',this)">
+          <i class="fas fa-thumbs-up"></i>
+          <span id="lt-{{ p.id }}">{{ p.my_react.title() if p.my_react else 'Like' }}</span>
+        </button>
+        <div class="rpicker" id="rp-{{ p.id }}"
+          onmouseenter="showR({{ p.id }})" onmouseleave="hideR({{ p.id }})">
+          <span class="re" onclick="doReact({{ p.id }},'like',document.getElementById('lbtn-{{ p.id }}'))" title="Like">👍</span>
+          <span class="re" onclick="doReact({{ p.id }},'love',document.getElementById('lbtn-{{ p.id }}'))" title="Love">❤️</span>
+          <span class="re" onclick="doReact({{ p.id }},'haha',document.getElementById('lbtn-{{ p.id }}'))" title="Haha">😂</span>
+          <span class="re" onclick="doReact({{ p.id }},'wow',document.getElementById('lbtn-{{ p.id }}'))" title="Wow">😮</span>
+          <span class="re" onclick="doReact({{ p.id }},'sad',document.getElementById('lbtn-{{ p.id }}'))" title="Sad">😢</span>
+          <span class="re" onclick="doReact({{ p.id }},'angry',document.getElementById('lbtn-{{ p.id }}'))" title="Angry">😡</span>
+        </div>
+      </div>
+      <button class="pab" onclick="toggleCm({{ p.id }})"><i class="fas fa-comment-alt"></i><span>Comment</span></button>
+      <button class="pab" onclick="sharePost({{ p.id }})"><i class="fas fa-share"></i><span>Share</span></button>
+    </div>
+
+    <!-- Comments -->
+    <div class="comments-area" id="cm-{{ p.id }}" style="display:none">
+      <form class="cm-form" method="POST" action="{{ url_for('comment_post', pid=p.id) }}">
+        <div class="av av-r" style="width:32px;height:32px;font-size:12px;flex-shrink:0">
+          {% if u.avatar %}<img src="/static/uploads/{{ u.avatar }}">{% else %}{{ u.username[0].upper() }}{% endif %}
+        </div>
+        <input name="content" placeholder="Write a comment..." required>
+        <button type="submit" class="cm-send"><i class="fas fa-paper-plane" style="font-size:12px"></i></button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state" style="background:var(--card);border:1px solid var(--border);border-radius:16px">
+    <i class="fas fa-stream"></i>
+    <h3>Your feed is empty</h3>
+    <p>Follow people or add friends to see their posts here</p>
+    <a href="{{ url_for('members') }}" class="btn btn-p">Find People</a>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- COMPOSE MODAL -->
+<div class="mbg" id="compose-modal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>Create Post</h3>
+      <button class="mcls" onclick="closeCompose()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="mbody">
+      <form method="POST" action="{{ url_for('create_post') }}" enctype="multipart/form-data" id="post-form">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div class="av av-s" style="width:46px;height:46px;font-size:18px;border-radius:14px">
+            {% if u.avatar %}<img src="/static/uploads/{{ u.avatar }}">{% else %}{{ u.username[0].upper() }}{% endif %}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:15px">{{ u.fullname or u.username }}</div>
+            <select name="privacy" class="fc" style="margin-top:5px;padding:4px 10px;font-size:12px;width:auto;border-radius:8px">
+              <option value="public">🌍 Public</option>
+              <option value="friends">👥 Friends only</option>
+              <option value="private">🔒 Only me</option>
+            </select>
+          </div>
+        </div>
+        <textarea name="content" id="post-txt" class="fc" placeholder="What's on your mind?" rows="4" style="border:none;background:transparent;font-size:16px;padding:0;resize:none;margin-bottom:10px"></textarea>
+        <div id="ftag-disp" style="display:none;margin-bottom:8px"></div>
+        <div id="ltag-disp" style="display:none;margin-bottom:8px"></div>
+        <input type="hidden" name="feeling" id="post-feeling">
+        <input type="hidden" name="location" id="post-location">
+        <div id="img-prev" style="display:none;margin-bottom:12px;position:relative">
+          <img id="prev-img" style="width:100%;border-radius:12px;max-height:320px;object-fit:cover">
+          <button type="button" onclick="rmImg()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px"><i class="fas fa-times"></i></button>
+        </div>
+        <div style="height:1px;background:var(--border);margin:14px 0"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <label class="btn btn-g btn-sm" style="cursor:pointer">
+              <i class="fas fa-image" style="color:var(--green)"></i>Photo
+              <input type="file" name="image" id="post-img" accept="image/*" style="display:none" onchange="prevImg(this)">
+            </label>
+            <button type="button" class="btn btn-g btn-sm" onclick="toggleFeel()"><i class="fas fa-smile" style="color:var(--gold)"></i>Feeling</button>
+            <button type="button" class="btn btn-g btn-sm" onclick="toggleLoc()"><i class="fas fa-map-marker-alt" style="color:var(--red)"></i>Location</button>
+          </div>
+          <button type="submit" class="btn btn-p"><i class="fas fa-paper-plane"></i>Post Now</button>
+        </div>
+        <!-- Feeling picker -->
+        <div id="feel-picker" style="display:none;margin-top:14px">
+          <div class="fgrid">
+            {% for em,nm in [('😊','Happy'),('😢','Sad'),('😍','Loved'),('😂','Amused'),('😎','Cool'),('🥰','Blessed'),('😤','Frustrated'),('🎉','Excited'),('😴','Tired'),('🤔','Thinking'),('💪','Motivated'),('🙏','Grateful')] %}
+            <div class="fb" onclick="setFeel('{{ nm }}','{{ em }}',this)"><span class="emo">{{ em }}</span>{{ nm }}</div>
+            {% endfor %}
+          </div>
+        </div>
+        <!-- Location input -->
+        <div id="loc-input-wrap" style="display:none;margin-top:12px">
+          <div class="ifc">
+            <i class="fas fa-map-marker-alt" style="color:var(--red)"></i>
+            <input class="fc" id="loc-input" placeholder="Enter your location..." oninput="setLoc(this.value)">
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- STORY MODAL -->
+<div class="story-modal" id="story-modal">
+  <div class="story-inner">
+    <button class="story-close-btn" onclick="closeStory()"><i class="fas fa-times"></i></button>
+    <div class="story-user-label" id="story-username"></div>
+    <div class="story-prog"><div class="story-prog-fill" id="spf"></div></div>
+    <img id="story-img" src="" alt="">
+    <div class="story-caption" id="story-cap"></div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="mbg" id="report-modal">
+  <div class="mbox" style="max-width:400px">
+    <div class="mhead"><h3>Report Post</h3><button class="mcls" onclick="closeReport()"><i class="fas fa-times"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="report-pid">
+      <div class="fg">
+        <label class="fl">Reason</label>
+        <select class="fc" id="report-reason">
+          <option>Spam or misleading</option><option>Inappropriate content</option>
+          <option>Hate speech</option><option>Violence</option>
+          <option>Harassment</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closeReport()">Cancel</button>
+      <button class="btn btn-d" onclick="sendReport()">Submit Report</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block right_sidebar %}
+<!-- Points Widget -->
+<div class="rs-sec">
+  <div class="rs-ttl">💰 My Earnings</div>
+  <div class="earn-card">
+    <div class="earn-row">
+      <div>
+        <div class="earn-pts">{{ u.points }}</div>
+        <div class="earn-lbl">Points</div>
+      </div>
+      <div style="text-align:right">
+        <div class="earn-rub">₽{{ "%.2f"|format(u.rub_balance) }}</div>
+        <div class="earn-lbl">Balance</div>
+      </div>
+    </div>
+    <a href="{{ url_for('surf') }}" class="btn btn-p btn-sm btn-bl"><i class="fas fa-play"></i>Surf &amp; Earn</a>
+  </div>
+  <div class="pts-box">
+    <div class="pts-box-title"><i class="fas fa-coins" style="color:var(--gold)"></i>Earn Points By</div>
+    <div class="pt-r"><span class="plbl"><i class="fas fa-pen-nib" style="color:var(--accent)"></i>Post banao</span><span class="pval" style="color:var(--accent)">+15</span></div>
+    <div class="pt-r"><span class="plbl"><i class="fas fa-thumbs-up" style="color:var(--red)"></i>Like karo</span><span class="pval" style="color:var(--red)">+5</span></div>
+    <div class="pt-r"><span class="plbl"><i class="fas fa-comment" style="color:var(--green)"></i>Comment karo</span><span class="pval" style="color:var(--green)">+10</span></div>
+    <div class="pt-r"><span class="plbl"><i class="fas fa-globe" style="color:var(--gold)"></i>Site visit</span><span class="pval" style="color:var(--gold)">+1</span></div>
+    <div class="pts-rate"><span style="color:var(--text2);font-size:12px;font-weight:600">1,000 pts</span><span style="color:var(--green);font-weight:800">= ₽ 1.00</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text3)">
+      <span>Min Withdrawal</span><span style="font-weight:700;color:var(--text2)">₽50 Payeer</span>
+    </div>
+  </div>
+</div>
+<!-- Suggestions -->
+{% if suggestions %}
+<div class="rs-sec">
+  <div class="rs-ttl">👥 People You May Know</div>
+  {% for s in suggestions %}
+  <div class="sug-item">
+    <a href="{{ url_for('profile',username=s.username) }}" class="sug-av" style="font-size:15px">
+      {% if s.avatar %}<img src="/static/uploads/{{ s.avatar }}">{% else %}{{ s.username[0].upper() }}{% endif %}
+    </a>
+    <div class="sug-info">
+      <div class="sn">{{ s.fullname or s.username }}</div>
+      <div class="sm">{{ s.followers }} followers</div>
+    </div>
+    <form method="POST" action="{{ url_for('toggle_follow', other_id=s.id) }}">
+      <button class="btn btn-o btn-xs">Follow</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+<!-- Ref link -->
+<div class="rs-sec">
+  <div class="pts-box">
+    <div class="pts-box-title"><i class="fas fa-gift" style="color:var(--purple)"></i>Referral Link</div>
+    <p style="font-size:12px;color:var(--text3);margin-bottom:8px">Invite friends, earn 100 pts each!</p>
+    <div style="display:flex;gap:6px">
+      <input id="ref-lnk" readonly value="{{ request.host_url }}register?ref={{ u.ref_code }}" style="flex:1;background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text2);font-size:11px;outline:none">
+      <button onclick="copyRef()" class="btn btn-p btn-xs">Copy</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* COMPOSE */
+function openCompose(t){
+  document.getElementById('compose-modal').classList.add('on');
+  if(t==='photo')setTimeout(()=>document.getElementById('post-img').click(),100);
+  if(t==='feeling')setTimeout(toggleFeel,100);
+  if(t==='location')setTimeout(toggleLoc,100);
+  setTimeout(()=>document.getElementById('post-txt').focus(),120);
+}
+function closeCompose(){document.getElementById('compose-modal').classList.remove('on')}
+
+/* IMAGE PREVIEW */
+function prevImg(inp){
+  if(!inp.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{document.getElementById('prev-img').src=e.target.result;document.getElementById('img-prev').style.display='block';};
+  r.readAsDataURL(inp.files[0]);
+}
+function rmImg(){document.getElementById('post-img').value='';document.getElementById('img-prev').style.display='none';}
+
+/* FEELING */
+function toggleFeel(){const el=document.getElementById('feel-picker');el.style.display=el.style.display==='none'?'block':'none';}
+function setFeel(nm,em,btn){
+  document.getElementById('post-feeling').value=nm;
+  document.getElementById('ftag-disp').style.display='block';
+  document.getElementById('ftag-disp').innerHTML=`<span class="ftag">${em} Feeling ${nm}</span>`;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('feel-picker').style.display='none';
+}
+/* LOCATION */
+function toggleLoc(){const el=document.getElementById('loc-input-wrap');el.style.display=el.style.display==='none'?'block':'none';if(el.style.display!=='none')document.getElementById('loc-input').focus();}
+function setLoc(v){
+  document.getElementById('post-location').value=v;
+  const d=document.getElementById('ltag-disp');
+  if(v){d.style.display='block';d.innerHTML=`<span class="ftag ftag-loc"><i class="fas fa-map-marker-alt"></i>${v}</span>`;}
+  else d.style.display='none';
+}
+
+/* REACTIONS */
+let rtimers={};
+function showR(pid){clearTimeout(rtimers[pid]);document.getElementById('rp-'+pid).classList.add('show');}
+function hideR(pid){rtimers[pid]=setTimeout(()=>document.getElementById('rp-'+pid).classList.remove('show'),300);}
+async function doReact(pid,type,btn){
+  const r=await fetch('/like/'+pid,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type})});
+  const d=await r.json();
+  const txt=document.getElementById('lt-'+pid);
+  if(d.action==='unliked'){btn.className='pab';txt.textContent='Like';}
+  else{btn.className='pab liked';txt.textContent=type.charAt(0).toUpperCase()+type.slice(1);}
+  if(d.action==='liked'&&d.pts>0)flashPts(d.pts,'Like');
+  document.getElementById('rp-'+pid).classList.remove('show');
+}
+
+/* COMMENTS */
+function toggleCm(pid){
+  const el=document.getElementById('cm-'+pid);
+  el.style.display=el.style.display==='none'?'block':'none';
+  if(el.style.display!=='none')el.querySelector('input').focus();
+}
+
+/* SAVE */
+async function doSave(pid,btn){
+  const r=await fetch('/save/'+pid,{method:'POST'});
+  const d=await r.json();
+  btn.innerHTML='<i class="fas fa-bookmark"></i>'+(d.saved?'Unsave':'Save Post');
+  showToast(d.saved?'Post saved!':'Post unsaved');
+}
+
+/* SHARE */
+function sharePost(pid){
+  const url=location.origin+'/post/'+pid;
+  if(navigator.share){navigator.share({url,title:'Check this post on ZF Social!'});}
+  else{navigator.clipboard.writeText(url);showToast('Link copied! 🔗');}
+}
+function copyLink(url){navigator.clipboard.writeText(url);showToast('Link copied! 🔗');}
+
+/* REPORT */
+function reportIt(pid){document.getElementById('report-pid').value=pid;document.getElementById('report-modal').classList.add('on');}
+function closeReport(){document.getElementById('report-modal').classList.remove('on');}
+async function sendReport(){
+  const pid=document.getElementById('report-pid').value;
+  const reason=document.getElementById('report-reason').value;
+  await fetch('/report',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'type=post&id='+pid+'&reason='+encodeURIComponent(reason)});
+  closeReport();showToast('Report submitted ✓');
+}
+
+/* STORY */
+let stimer;
+function openStory(img,user,cap){
+  document.getElementById('story-img').src=img;
+  document.getElementById('story-username').innerHTML='<i class="fas fa-circle" style="font-size:9px;color:var(--green)"></i> '+user;
+  document.getElementById('story-cap').textContent=cap;
+  document.getElementById('story-modal').classList.add('on');
+  const fill=document.getElementById('spf');
+  fill.style.width='0%';
+  setTimeout(()=>fill.style.width='100%',50);
+  stimer=setTimeout(closeStory,5100);
+}
+function closeStory(){clearTimeout(stimer);document.getElementById('story-modal').classList.remove('on');}
+document.getElementById('story-modal').addEventListener('click',function(e){if(e.target===this)closeStory();});
+
+/* REF COPY */
+function copyRef(){
+  const el=document.getElementById('ref-lnk');
+  el.select();document.execCommand('copy');
+  showToast('Referral link copied! 🎉');
+}
+</script>
+{% endblock %}

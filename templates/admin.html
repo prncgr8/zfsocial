@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:1080px;margin:0 auto;padding:20px 20px 80px">
+<div class="page-hd"><h1>🛡️ Admin Panel</h1><p>Full platform management</p></div>
+
+<!-- STATS -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px">
+  {% for val,lbl,icon,col in [
+    (stats.users,'Users','users','var(--accent)'),
+    (stats.posts,'Posts','stream','var(--green)'),
+    (stats.visits,'Visits','eye','var(--gold)'),
+    (stats.pending_w,'Pending Withdrawals','clock','var(--red)'),
+  ] %}
+  <div class="card cbody" style="text-align:center;padding:16px">
+    <i class="fas fa-{{ icon }}" style="font-size:22px;color:{{ col }};margin-bottom:8px"></i>
+    <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900">{{ val }}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:2px;font-weight:600;text-transform:uppercase">{{ lbl }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- TABS -->
+<div style="display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:22px">
+  {% for tid,tlbl,tico in [('users','Users','users'),('withdrawals','Withdrawals','wallet'),('affiliate','Affiliate','handshake'),('settings','Settings','cog'),('reports','Reports','flag')] %}
+  <button onclick="adminTab('{{ tid }}')" id="at-{{ tid }}" style="padding:12px 18px;background:none;border:none;border-bottom:2.5px solid transparent;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:7px">
+    <i class="fas fa-{{ tico }}"></i>{{ tlbl }}
+  </button>
+  {% endfor %}
+</div>
+
+<!-- USERS -->
+<div id="atab-users">
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>ID</th><th>User</th><th>Email</th><th>Points</th><th>Balance</th><th>Aff.Bal</th><th>Posts</th><th>Visits</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for usr in recent_users %}
+      <tr>
+        <td style="color:var(--text3)">#{{ usr.id }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="av av-s" style="width:30px;height:30px;border-radius:8px;font-size:12px;flex-shrink:0">{{ usr.username[0].upper() }}</div>
+            <div>
+              <div style="font-weight:600;font-size:13px">{{ usr.username }}</div>
+              {% if usr.is_admin %}<span class="badge bg-p" style="font-size:9px">Admin</span>{% endif %}
+              {% if usr.is_verified %}<span class="badge bg-b" style="font-size:9px">✓ Verified</span>{% endif %}
+            </div>
+          </div>
+        </td>
+        <td style="font-size:12px;color:var(--text3)">{{ usr.email }}</td>
+        <td style="color:var(--gold);font-weight:700">{{ usr.points }}</td>
+        <td style="color:var(--green);font-weight:700">₽{{ "%.2f"|format(usr.rub_balance) }}</td>
+        <td style="color:var(--accent);font-weight:700">₽{{ "%.2f"|format(usr.affiliate_balance or 0) }}</td>
+        <td>{{ usr.pc }}</td>
+        <td>{{ usr.vc }}</td>
+        <td><span class="badge {{ 'bg-r' if usr.is_banned else 'bg-g' }}">{{ 'Banned' if usr.is_banned else 'Active' }}</span></td>
+        <td style="font-size:11px;color:var(--text3)">{{ usr.joined_at[:10] }}</td>
+        <td>
+          <div style="display:flex;gap:3px;flex-wrap:wrap">
+            {% if not usr.is_admin %}
+            {% if usr.is_banned %}
+            <a href="{{ url_for('admin_user', action='unban', uid=usr.id) }}" class="btn btn-s btn-xs" title="Unban"><i class="fas fa-unlock"></i></a>
+            {% else %}
+            <a href="{{ url_for('admin_user', action='ban', uid=usr.id) }}" class="btn btn-d btn-xs" title="Ban"><i class="fas fa-ban"></i></a>
+            {% endif %}
+            <a href="{{ url_for('admin_user', action='verify', uid=usr.id) }}" class="btn btn-g btn-xs" title="Verify"><i class="fas fa-check"></i></a>
+            <a href="{{ url_for('admin_user', action='delete', uid=usr.id) }}" class="btn btn-d btn-xs" onclick="return confirm('Delete user {{ usr.username }}?')" title="Delete"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- WITHDRAWALS -->
+<div id="atab-withdrawals" style="display:none">
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>User</th><th>Amount</th><th>Payeer</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for w in withdrawals %}
+      <tr>
+        <td><strong>{{ w.username }}</strong></td>
+        <td style="color:var(--accent);font-weight:700;font-size:15px">₽{{ "%.2f"|format(w.amount) }}</td>
+        <td style="font-family:monospace;font-size:12px;color:var(--text2)">{{ w.payeer_account }}</td>
+        <td><span class="badge {{ 'bg-g' if w.status=='approved' else 'bg-r' if w.status=='rejected' else 'bg-y' }}">{{ w.status.title() }}</span></td>
+        <td style="font-size:12px;color:var(--text3)">{{ w.requested_at[:16] }}</td>
+        <td>
+          {% if w.status == 'pending' %}
+          <div style="display:flex;gap:4px">
+            <a href="{{ url_for('admin_withdraw', wid=w.id, action='approve') }}" class="btn btn-s btn-xs"><i class="fas fa-check"></i>Approve</a>
+            <a href="{{ url_for('admin_withdraw', wid=w.id, action='reject') }}" class="btn btn-d btn-xs"><i class="fas fa-times"></i>Reject</a>
+          </div>
+          {% else %}<span style="font-size:12px;color:var(--text3)">Processed</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3)">No withdrawal requests</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AFFILIATE -->
+<div id="atab-affiliate" style="display:none">
+  <div class="card cbody" style="margin-bottom:16px;background:linear-gradient(135deg,rgba(16,185,129,.06),rgba(91,127,255,.04));border-color:rgba(16,185,129,.2)">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center">
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:var(--green)">{{ aff_stats.total_paid or 0 }}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Paid Affiliates</div>
+      </div>
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:var(--gold)">₽{{ "%.2f"|format(aff_stats.total_amount or 0) }}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Total Paid Out</div>
+      </div>
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:var(--accent)">{{ aff_stats.pending or 0 }}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Pending</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Referrer</th><th>Referred User</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for ae in affiliate_history %}
+      <tr>
+        <td><strong>{{ ae.referrer_name }}</strong></td>
+        <td>{{ ae.referred_name }}</td>
+        <td style="color:var(--green);font-weight:700">₽{{ "%.2f"|format(ae.amount) }}</td>
+        <td><span class="badge {{ 'bg-g' if ae.status=='paid' else 'bg-y' }}">{{ ae.status.title() }}</span></td>
+        <td style="font-size:12px;color:var(--text3)">{{ ae.earned_at[:16] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text3)">No affiliate earnings yet</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="atab-settings" style="display:none">
+  <div class="card cbody" style="max-width:580px">
+    <h3 style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px"><i class="fas fa-cog" style="color:var(--accent)"></i> Platform Settings</h3>
+    <form method="POST" action="{{ url_for('admin_settings') }}">
+      {% for s in settings %}
+      <div class="fg">
+        <label class="fl">{{ s.key.replace('_',' ').title() }}</label>
+        <input class="fc" name="{{ s.key }}" value="{{ s.value }}">
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-p"><i class="fas fa-save"></i>Save Settings</button>
+    </form>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div id="atab-reports" style="display:none">
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Reporter</th><th>Type</th><th>Target</th><th>Reason</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for r in reports %}
+      <tr>
+        <td><strong>{{ r.reporter }}</strong></td>
+        <td><span class="badge bg-r">{{ r.target_type }}</span></td>
+        <td>#{{ r.target_id }}</td>
+        <td style="font-size:13px;max-width:200px">{{ r.reason }}</td>
+        <td style="font-size:12px;color:var(--text3)">{{ r.created_at[:16] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text3)">No reports</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+<script>
+function adminTab(t){
+  ['users','withdrawals','affiliate','settings','reports'].forEach(x=>{
+    document.getElementById('atab-'+x).style.display=x===t?'block':'none';
+    const btn=document.getElementById('at-'+x);
+    if(btn){btn.style.color=x===t?'var(--accent)':'var(--text3)';btn.style.borderBottomColor=x===t?'var(--accent)':'transparent';}
+  });
+}
+adminTab('users');
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:660px;margin:0 auto;padding:20px 20px 80px">
+<div class="page-hd"><h1>Edit Profile</h1><p>Update your personal information & photos</p></div>
+
+<form method="POST" enctype="multipart/form-data">
+  <!-- AVATAR & COVER SECTION -->
+  <div class="card cbody" style="margin-bottom:16px">
+    <h3 style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px"><i class="fas fa-camera" style="color:var(--accent)"></i> Profile & Cover Photos</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <!-- AVATAR -->
+      <div>
+        <div class="fl">Profile Picture</div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <div id="av-preview" style="width:72px;height:72px;border-radius:18px;overflow:hidden;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:900;font-size:28px;color:#fff;flex-shrink:0;border:3px solid var(--border)">
+            {% if u.avatar %}<img src="/static/uploads/{{ u.avatar }}" id="av-img" style="width:100%;height:100%;object-fit:cover">
+            {% else %}<span id="av-letter">{{ u.username[0].upper() }}</span>{% endif %}
+          </div>
+          <div>
+            <label class="btn btn-g btn-sm" style="cursor:pointer;margin-bottom:6px;display:inline-flex">
+              <i class="fas fa-upload" style="color:var(--accent)"></i>Upload Photo
+              <input type="file" name="avatar" accept="image/*" style="display:none" onchange="previewAv(this)">
+            </label>
+            <div style="font-size:11px;color:var(--text3)">JPG, PNG, GIF · Max 5MB</div>
+          </div>
+        </div>
+      </div>
+      <!-- COVER -->
+      <div>
+        <div class="fl">Cover Photo</div>
+        <div id="cv-preview" style="height:72px;border-radius:12px;background:linear-gradient(135deg,#1a1f38,#2a1640);overflow:hidden;position:relative;border:1.5px solid var(--border);cursor:pointer" onclick="document.getElementById('cv-input').click()">
+          {% if u.cover %}<img src="/static/uploads/{{ u.cover }}" id="cv-img" style="width:100%;height:100%;object-fit:cover">{% endif %}
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:rgba(255,255,255,.7);font-size:13px;font-weight:600">
+            <i class="fas fa-image"></i>Change Cover
+          </div>
+          <input type="file" id="cv-input" name="cover" accept="image/*" style="display:none" onchange="previewCv(this)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONAL INFO -->
+  <div class="card cbody" style="margin-bottom:16px">
+    <h3 style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px"><i class="fas fa-user" style="color:var(--accent)"></i> Personal Information</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="fg">
+        <label class="fl">Full Name</label>
+        <input class="fc" name="fullname" value="{{ u.fullname or '' }}" placeholder="Your full name">
+      </div>
+      <div class="fg">
+        <label class="fl">Username</label>
+        <input class="fc" value="{{ u.username }}" disabled style="opacity:.6;cursor:not-allowed">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Bio</label>
+      <textarea class="fc" name="bio" rows="3" placeholder="Tell people about yourself...">{{ u.bio or '' }}</textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="fg">
+        <label class="fl">Location</label>
+        <div class="ifc"><i class="fas fa-map-marker-alt" style="color:var(--red)"></i><input class="fc" name="location" value="{{ u.location or '' }}" placeholder="City, Country"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Website</label>
+        <div class="ifc"><i class="fas fa-link" style="color:var(--accent)"></i><input class="fc" name="website" value="{{ u.website or '' }}" placeholder="https://yoursite.com"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Gender</label>
+        <select class="fc" name="gender">
+          <option value="">Prefer not to say</option>
+          <option {{ 'selected' if u.gender=='Male' }}>Male</option>
+          <option {{ 'selected' if u.gender=='Female' }}>Female</option>
+          <option {{ 'selected' if u.gender=='Other' }}>Other</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Date of Birth</label>
+        <input class="fc" type="date" name="dob" value="{{ u.dob or '' }}">
+      </div>
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div style="display:flex;gap:10px">
+    <button type="submit" class="btn btn-p"><i class="fas fa-save"></i>Save Changes</button>
+    <a href="{{ url_for('profile', username=u.username) }}" class="btn btn-g">Cancel</a>
+  </div>
+</form>
+</div>
+
+<script>
+function previewAv(input){
+  if(!input.files[0]) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const prev=document.getElementById('av-preview');
+    prev.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+  };
+  r.readAsDataURL(input.files[0]);
+}
+function previewCv(input){
+  if(!input.files[0]) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const prev=document.getElementById('cv-preview');
+    let img=prev.querySelector('img');
+    if(!img){img=document.createElement('img');img.style='width:100%;height:100%;object-fit:cover;position:absolute;inset:0';prev.appendChild(img);}
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(input.files[0]);
+}
+</script>
+{% endblock %}

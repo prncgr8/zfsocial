@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Login' if page=='login' else 'Join ZF Social' }}{% endblock %}
+{% block public_content %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ 'Login' if page=='login' else 'Join ZF Social' }} — ZF Social</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+[data-theme="dark"]{--bg:#0d0f14;--bg2:#12151c;--bg3:#181c27;--bg4:#1f2435;--border:#252c3e;--border2:#2e3650;--accent:#5b7fff;--accent2:#4a6ef5;--glow:rgba(91,127,255,.18);--gold:#fbbf24;--green:#10b981;--text:#eef0f6;--text2:#8892aa;--text3:#4d5875;--card:#12151c;--sh:0 8px 40px rgba(0,0,0,.5);--grad:linear-gradient(135deg,#5b7fff,#a78bfa)}
+[data-theme="light"]{--bg:#f1f3f9;--bg2:#ffffff;--bg3:#f7f8fc;--bg4:#eef0f6;--border:#e2e5ef;--border2:#d0d4e4;--accent:#4f6ef0;--accent2:#3b5ce0;--glow:rgba(79,110,240,.1);--gold:#d97706;--green:#059669;--text:#1a1d2e;--text2:#5c6480;--text3:#9aa0b8;--card:#fff;--sh:0 4px 20px rgba(0,0,0,.1);--grad:linear-gradient(135deg,#4f6ef0,#7c3aed)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+body::before{content:'';position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(91,127,255,.07) 0%,transparent 65%);pointer-events:none}
+a{text-decoration:none;color:inherit}
+/* THEME TOGGLE */
+.auth-theme{position:fixed;top:16px;right:16px;display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text2)}
+.auth-theme:hover{border-color:var(--border2)}
+/* LAYOUT */
+.auth-wrap{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:920px;background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:var(--sh)}
+/* LEFT PANEL */
+.auth-left{background:linear-gradient(145deg,#0d1228,#160d28,#0d1c28);padding:48px 40px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.auth-left::after{content:'';position:absolute;bottom:-80px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(91,127,255,.15) 0%,transparent 70%)}
+.auth-left::before{content:'';position:absolute;top:-60px;left:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.1) 0%,transparent 70%)}
+.al-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;position:relative;z-index:1}
+.al-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#5b7fff,#a78bfa);display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:900;font-size:16px;color:#fff;box-shadow:0 4px 16px rgba(91,127,255,.4)}
+.al-name{font-family:'Poppins',sans-serif;font-weight:900;font-size:24px;background:linear-gradient(135deg,#5b7fff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.al-tagline{font-size:15px;color:rgba(238,240,246,.45);line-height:1.7;margin-bottom:36px;position:relative;z-index:1}
+.al-feat{display:flex;align-items:center;gap:14px;margin-bottom:20px;position:relative;z-index:1}
+.af-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.af-text h4{font-size:14px;font-weight:600;color:rgba(238,240,246,.9);margin-bottom:2px}
+.af-text p{font-size:12px;color:rgba(238,240,246,.4)}
+/* RIGHT PANEL */
+.auth-right{padding:44px 40px;overflow-y:auto}
+.ar-title{font-family:'Poppins',sans-serif;font-size:27px;font-weight:900;margin-bottom:6px}
+.ar-sub{color:var(--text3);font-size:14px;margin-bottom:28px}
+.bonus-bar{background:linear-gradient(135deg,rgba(91,127,255,.1),rgba(167,139,250,.07));border:1px solid rgba(91,127,255,.2);border-radius:11px;padding:11px 14px;font-size:13px;color:rgba(91,127,255,.9);margin-bottom:22px;display:flex;align-items:center;gap:9px;font-weight:500}
+.alert{padding:12px 16px;border-radius:11px;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:9px;border:1px solid;font-weight:500}
+.al-d{background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.25);color:#f43f5e}
+.al-s{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.25);color:#10b981}
+.al-w{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.25);color:#fbbf24}
+.fg{margin-bottom:15px}
+.fl{display:block;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.ifc{position:relative}
+.ifc i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.fc{width:100%;padding:12px 14px 12px 40px;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:all .2s}
+.fc:focus{border-color:var(--accent);background:var(--bg4)}
+.fc::placeholder{color:var(--text3)}
+.fc-plain{padding-left:14px}
+.btn-submit{width:100%;padding:13px;background:linear-gradient(135deg,#5b7fff,#a78bfa);color:#fff;border:none;border-radius:12px;font-weight:700;font-size:15px;font-family:'Poppins',sans-serif;cursor:pointer;transition:all .2s;letter-spacing:.2px;box-shadow:0 6px 20px rgba(91,127,255,.4)}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(91,127,255,.55)}
+.auth-link{text-align:center;font-size:14px;color:var(--text3);margin-top:20px}
+.auth-link a{color:var(--accent);font-weight:600}
+.auth-link a:hover{text-decoration:underline}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){
+  .auth-wrap{grid-template-columns:1fr}
+  .auth-left{display:none}
+  .auth-right{padding:30px 24px}
+}
+</style>
+</head>
+<body>
+<!-- Theme toggle -->
+<button class="auth-theme" onclick="toggleTheme()" id="theme-btn">🌙 Dark Mode</button>
+
+<div class="auth-wrap">
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="al-logo">
+      <div class="al-icon">ZF</div>
+      <span class="al-name">ZF Social</span>
+    </div>
+    <p class="al-tagline">Connect with friends, share your moments,<br>and <strong style="color:#5b7fff">earn real Rubles</strong> while doing it.</p>
+    <div class="al-feat">
+      <div class="af-icon" style="background:rgba(91,127,255,.15)"><i class="fas fa-stream" style="color:#5b7fff"></i></div>
+      <div class="af-text"><h4>Social News Feed</h4><p>Posts, stories, reactions & comments</p></div>
+    </div>
+    <div class="al-feat">
+      <div class="af-icon" style="background:rgba(16,185,129,.12)"><i class="fas fa-coins" style="color:#10b981"></i></div>
+      <div class="af-text"><h4>Earn Points Every Action</h4><p>Post +15 · Like +5 · Comment +10 pts</p></div>
+    </div>
+    <div class="al-feat">
+      <div class="af-icon" style="background:rgba(251,191,36,.12)"><i class="fas fa-globe" style="color:#fbbf24"></i></div>
+      <div class="af-text"><h4>Traffic Exchange</h4><p>Submit your site, get real visitors</p></div>
+    </div>
+    <div class="al-feat">
+      <div class="af-icon" style="background:rgba(167,139,250,.12)"><i class="fas fa-wallet" style="color:#a78bfa"></i></div>
+      <div class="af-text"><h4>Payeer Withdrawal</h4><p>1,000 pts = ₽1 · Min withdraw ₽50</p></div>
+    </div>
+    <div class="al-feat">
+      <div class="af-icon" style="background:rgba(244,63,94,.1)"><i class="fas fa-comment-dots" style="color:#f43f5e"></i></div>
+      <div class="af-text"><h4>Real-time Messenger</h4><p>Chat with friends privately</p></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    {% if page == 'login' %}
+    <div class="ar-title">Welcome Back 👋</div>
+    <div class="ar-sub">Sign in to your ZF Social account</div>
+    {% for cat,msg in get_flashed_messages(with_categories=True) %}
+    <div class="alert al-{{ cat[0] }}"><i class="fas fa-info-circle"></i>{{ msg }}</div>
+    {% endfor %}
+    <form method="POST">
+      <div class="fg">
+        <label class="fl">Username or Email</label>
+        <div class="ifc"><i class="fas fa-user"></i><input class="fc" name="username" required placeholder="Enter username or email"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <div class="ifc"><i class="fas fa-lock"></i><input class="fc" type="password" name="password" required placeholder="Your password"></div>
+      </div>
+      <button type="submit" class="btn-submit"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+    </form>
+    <div class="auth-link">Don't have an account? <a href="{{ url_for('register') }}">Create one free →</a></div>
+    <div class="auth-link" style="margin-top:10px"><a href="{{ url_for('index') }}" style="color:var(--text3)">← Back to home</a></div>
+
+    {% else %}
+    <div class="ar-title">Create Account ✨</div>
+    <div class="ar-sub">Join ZF Social and start earning today</div>
+    <div class="bonus-bar"><i class="fas fa-gift"></i>🎉 Get <strong>100 free points</strong> instantly on signup!</div>
+    {% for cat,msg in get_flashed_messages(with_categories=True) %}
+    <div class="alert al-{{ cat[0] }}"><i class="fas fa-info-circle"></i>{{ msg }}</div>
+    {% endfor %}
+    <form method="POST">
+      <div class="grid2">
+        <div class="fg">
+          <label class="fl">Username *</label>
+          <div class="ifc"><i class="fas fa-user"></i><input class="fc" name="username" required placeholder="username" minlength="3"></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Full Name</label>
+          <div class="ifc"><i class="fas fa-id-card"></i><input class="fc" name="fullname" placeholder="Your name"></div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Email *</label>
+        <div class="ifc"><i class="fas fa-envelope"></i><input class="fc" type="email" name="email" required placeholder="your@email.com"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Password *</label>
+        <div class="ifc"><i class="fas fa-lock"></i><input class="fc" type="password" name="password" required placeholder="Minimum 6 characters" minlength="6"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Referral Code (Optional)</label>
+        <div class="ifc"><i class="fas fa-gift"></i><input class="fc" name="ref" placeholder="Enter code for +50 bonus points" value="{{ request.args.get('ref','') }}"></div>
+      </div>
+      <button type="submit" class="btn-submit"><i class="fas fa-user-plus"></i> Create Free Account</button>
+    </form>
+    <div class="auth-link">Already have an account? <a href="{{ url_for('login') }}">Sign in →</a></div>
+    <div class="auth-link" style="margin-top:10px"><a href="{{ url_for('index') }}" style="color:var(--text3)">← Back to home</a></div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const btn=document.getElementById('theme-btn');
+  if(btn)btn.textContent=t==='dark'?'☀️ Light Mode':'🌙 Dark Mode';
+  localStorage.setItem('zf-theme',t);
+}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+(()=>{applyTheme(localStorage.getItem('zf-theme')||'dark');})();
+</script>
+</body>
+</html>
+{% endblock %}

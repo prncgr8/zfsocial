@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Traffic Exchange — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:860px;margin:0 auto;padding:20px 20px 80px">
+<div class="page-hd"><h1>🌐 Traffic Exchange</h1><p>Visit websites, earn points, get real visitors to your site</p></div>
+
+<!-- STATS -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px">
+  <div class="card cbody" style="text-align:center;background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(251,191,36,.02));border-color:rgba(251,191,36,.15)">
+    <div style="font-family:'Poppins',sans-serif;font-size:30px;font-weight:900;color:var(--gold)">{{ u.points }}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:3px;font-weight:600;text-transform:uppercase">Points Balance</div>
+  </div>
+  <div class="card cbody" style="text-align:center;background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(16,185,129,.02));border-color:rgba(16,185,129,.15)">
+    <div style="font-family:'Poppins',sans-serif;font-size:30px;font-weight:900;color:var(--green)">{{ today_pts }}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:3px;font-weight:600;text-transform:uppercase">Earned Today</div>
+  </div>
+  <div class="card cbody" style="text-align:center;background:linear-gradient(135deg,rgba(91,127,255,.08),rgba(91,127,255,.02));border-color:rgba(91,127,255,.15)">
+    <div style="font-family:'Poppins',sans-serif;font-size:30px;font-weight:900;color:var(--accent)">{{ total_visits }}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:3px;font-weight:600;text-transform:uppercase">Total Visits</div>
+  </div>
+</div>
+
+<!-- ACTION CARDS -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px">
+  <a href="{{ url_for('surf') }}" class="card cbody" style="text-align:center;padding:36px 20px;display:block;transition:all .25s;background:linear-gradient(135deg,rgba(91,127,255,.08),rgba(167,139,250,.05));border-color:rgba(91,127,255,.2)">
+    <div style="width:68px;height:68px;background:linear-gradient(135deg,#5b7fff,#a78bfa);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(91,127,255,.4)">
+      <i class="fas fa-play" style="color:#fff;font-size:26px;margin-left:3px"></i>
+    </div>
+    <h3 style="font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;margin-bottom:8px;color:var(--text)">Start Surfing</h3>
+    <p style="color:var(--text3);font-size:13px;line-height:1.6">Visit websites for 30 seconds and earn +1 point each</p>
+    <div style="margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#5b7fff,#a78bfa);color:#fff;padding:10px 22px;border-radius:10px;font-weight:700;font-size:13px">
+      <i class="fas fa-play"></i>Start Now
+    </div>
+  </a>
+  <a href="{{ url_for('add_site') }}" class="card cbody" style="text-align:center;padding:36px 20px;display:block;transition:all .25s;background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(16,185,129,.03));border-color:rgba(16,185,129,.2)">
+    <div style="width:68px;height:68px;background:linear-gradient(135deg,#10b981,#059669);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(16,185,129,.35)">
+      <i class="fas fa-plus" style="color:#fff;font-size:26px"></i>
+    </div>
+    <h3 style="font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;margin-bottom:8px;color:var(--text)">Add Website</h3>
+    <p style="color:var(--text3);font-size:13px;line-height:1.6">Submit your site and get real visitors from our network</p>
+    <div style="margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:10px 22px;border-radius:10px;font-weight:700;font-size:13px">
+      <i class="fas fa-globe"></i>Add Site
+    </div>
+  </a>
+</div>
+
+<!-- MY WEBSITES -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+  <h3 style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:700">My Websites ({{ my_sites|length }})</h3>
+  <a href="{{ url_for('add_site') }}" class="btn btn-o btn-sm"><i class="fas fa-plus"></i>Add New</a>
+</div>
+{% if my_sites %}
+<div class="card">
+  <table class="tbl">
+    <thead><tr><th>Website</th><th>Total Visits</th><th>Status</th><th>Added</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for s in my_sites %}
+    <tr>
+      <td>
+        <a href="{{ s.url }}" target="_blank" style="color:var(--accent);font-weight:600;font-size:14px">{{ s.title }}</a>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">{{ s.url[:55] }}{% if s.url|length>55 %}...{% endif %}</div>
+      </td>
+      <td><span class="badge bg-b">{{ s.total_visits }}</span></td>
+      <td><span class="badge {{ 'bg-g' if s.active else 'bg-gr' }}">{{ 'Active' if s.active else 'Paused' }}</span></td>
+      <td style="color:var(--text3);font-size:12px">{{ s.created_at[:10] }}</td>
+      <td><a href="{{ url_for('delete_site', wid=s.id) }}" class="btn btn-d btn-xs" onclick="return confirm('Delete this website?')"><i class="fas fa-trash"></i></a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card cbody" style="text-align:center;padding:44px">
+  <i class="fas fa-globe" style="font-size:44px;color:var(--accent);opacity:.3;margin-bottom:14px;display:block"></i>
+  <h3 style="font-family:'Poppins',sans-serif;margin-bottom:8px">No Websites Yet</h3>
+  <p style="color:var(--text3);margin-bottom:20px">Add your website to start receiving traffic from our members</p>
+  <a href="{{ url_for('add_site') }}" class="btn btn-p"><i class="fas fa-plus"></i>Add Your First Website</a>
+</div>
+{% endif %}
+</div>
+{% endblock %}

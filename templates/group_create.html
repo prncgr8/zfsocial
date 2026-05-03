@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Create Group — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:560px;margin:0 auto;padding:20px 20px 80px">
+<div class="page-hd"><h1>🏘️ Create Group</h1><p>Build a community around shared interests</p></div>
+<div class="card cbody">
+  <form method="POST">
+    <div class="fg"><label class="fl">Group Name *</label><div class="ifc"><i class="fas fa-users" style="color:var(--accent)"></i><input class="fc" name="name" required placeholder="e.g. Tech Pakistan"></div></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fc" name="description" rows="3" placeholder="What is this group about?"></textarea></div>
+    <div class="fg">
+      <label class="fl">Privacy</label>
+      <select class="fc" name="privacy">
+        <option value="public">🌍 Public — Anyone can join and see posts</option>
+        <option value="private">🔒 Private — Members only</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button type="submit" class="btn btn-p"><i class="fas fa-users"></i>Create Group</button>
+      <a href="{{ url_for('groups') }}" class="btn btn-g">Cancel</a>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %}

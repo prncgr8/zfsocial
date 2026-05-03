@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Post — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:680px;margin:0 auto;padding:20px 20px 80px">
+<a href="javascript:history.back()" class="btn btn-g btn-sm" style="margin-bottom:16px"><i class="fas fa-arrow-left"></i>Back</a>
+<div class="post-card">
+  <div class="ph">
+    <a href="{{ url_for('profile',username=post.username) }}" class="av av-s" style="width:46px;height:46px;border-radius:14px;font-size:19px">
+      {% if post.avatar %}<img src="/static/uploads/{{ post.avatar }}">{% else %}{{ post.username[0].upper() }}{% endif %}
+    </a>
+    <div class="pmeta">
+      <div class="pname"><a href="{{ url_for('profile',username=post.username) }}" style="color:var(--text)">{{ post.fullname or post.username }}</a>{% if post.is_verified %}<i class="fas fa-check-circle vbadge"></i>{% endif %}</div>
+      <div class="ptime">{{ post.created_at[:16] }}</div>
+    </div>
+  </div>
+  <div class="pb">{% if post.content %}<p style="font-size:15px;line-height:1.8">{{ post.content }}</p>{% endif %}</div>
+  {% if post.image %}<img src="/static/uploads/{{ post.image }}" class="post-img">{% endif %}
+  {% if post.like_count > 0 %}
+  <div class="react-bar">
+    <span style="display:flex;align-items:center;gap:5px"><span style="background:var(--grad);width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px">👍</span>{{ post.like_count }} reactions</span>
+    <span>{{ comments|length }} comments</span>
+  </div>
+  {% endif %}
+  <div class="post-acts">
+    <button class="pab {{ 'liked' if post.my_react }}" onclick="pdReact({{ post.id }},this)"><i class="fas fa-thumbs-up"></i><span id="pdlc">{{ post.like_count }}</span></button>
+    <button class="pab" onclick="document.getElementById('cm-inp').focus()"><i class="fas fa-comment-alt"></i>Comment</button>
+    <button class="pab" onclick="navigator.clipboard.writeText(location.href);showToast('Link copied!')"><i class="fas fa-share"></i>Share</button>
+  </div>
+  <!-- Comments -->
+  <div style="padding:14px 16px;border-top:1px solid var(--border)">
+    {% for c in comments %}
+    <div style="display:flex;gap:10px;margin-bottom:13px">
+      <a href="{{ url_for('profile',username=c.username) }}" class="av av-s" style="width:34px;height:34px;border-radius:9px;font-size:13px;flex-shrink:0">
+        {% if c.avatar %}<img src="/static/uploads/{{ c.avatar }}">{% else %}{{ c.username[0].upper() }}{% endif %}
+      </a>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:10px 14px;flex:1">
+        <div style="font-size:13px;font-weight:600;margin-bottom:3px;color:var(--text)">{{ c.fullname or c.username }}</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.55">{{ c.content }}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">{{ c.created_at[:16] }}</div>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--text3);text-align:center;padding:14px;font-size:13px">No comments yet. Be the first!</p>
+    {% endfor %}
+    <form method="POST" action="{{ url_for('comment_post', pid=post.id) }}" style="display:flex;gap:10px;align-items:center;margin-top:8px">
+      <div class="av av-r" style="width:34px;height:34px;font-size:13px;flex-shrink:0">
+        {% if u.avatar %}<img src="/static/uploads/{{ u.avatar }}">{% else %}{{ u.username[0].upper() }}{% endif %}
+      </div>
+      <input id="cm-inp" class="fc" name="content" placeholder="Write a comment..." required style="border-radius:12px">
+      <button type="submit" style="width:38px;height:38px;background:var(--grad);border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(91,127,255,.4)"><i class="fas fa-paper-plane" style="font-size:13px"></i></button>
+    </form>
+  </div>
+</div>
+</div>
+<script>
+async function pdReact(pid,btn){
+  const r=await fetch('/like/'+pid,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'like'})});
+  const d=await r.json();document.getElementById('pdlc').textContent=d.count;
+  btn.classList.toggle('liked',d.action!=='unliked');
+  if(d.action==='liked'&&d.pts>0)flashPts(d.pts,'Like');
+}
+</script>
+{% endblock %}

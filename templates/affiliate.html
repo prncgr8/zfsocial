@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}Affiliate Program — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:920px;margin:0 auto;padding:20px 20px 80px">
+<div class="page-hd"><h1>🤝 Affiliate Program</h1><p>Earn ₽{{ "%.2f"|format(reward_per_ref) }} for every friend who stays active for {{ req_days }} days</p></div>
+
+<!-- STATS CARDS -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px">
+  <div class="card cbody" style="text-align:center;background:linear-gradient(135deg,rgba(91,127,255,.1),rgba(167,139,250,.05));border-color:rgba(91,127,255,.2)">
+    <i class="fas fa-users" style="font-size:26px;color:var(--accent);margin-bottom:10px"></i>
+    <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;color:var(--accent)">{{ total_referrals }}</div>
+    <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-top:3px">Total Referrals</div>
+  </div>
+  <div class="card cbody" style="text-align:center;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(16,185,129,.04));border-color:rgba(16,185,129,.2)">
+    <i class="fas fa-check-circle" style="font-size:26px;color:var(--green);margin-bottom:10px"></i>
+    <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;color:var(--green)">{{ paid_count }}</div>
+    <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-top:3px">Qualified</div>
+  </div>
+  <div class="card cbody" style="text-align:center;background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(251,191,36,.04));border-color:rgba(251,191,36,.2)">
+    <i class="fas fa-clock" style="font-size:26px;color:var(--gold);margin-bottom:10px"></i>
+    <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;color:var(--gold)">{{ pending_count }}</div>
+    <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-top:3px">In Progress</div>
+  </div>
+  <div class="card cbody" style="text-align:center;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(91,127,255,.06));border-color:rgba(16,185,129,.2)">
+    <i class="fas fa-ruble-sign" style="font-size:26px;color:var(--green);margin-bottom:10px"></i>
+    <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;color:var(--green)">₽{{ "%.2f"|format(total_earned) }}</div>
+    <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-top:3px">Total Earned</div>
+  </div>
+</div>
+
+<!-- AFFILIATE BALANCE + TRANSFER -->
+{% if pending_balance > 0 %}
+<div class="card cbody" style="margin-bottom:20px;background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(91,127,255,.05));border-color:rgba(16,185,129,.25)">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:900;color:var(--green)">₽{{ "%.2f"|format(pending_balance) }}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:3px">Affiliate balance ready to transfer</div>
+    </div>
+    <form method="POST" action="{{ url_for('affiliate_transfer') }}">
+      <button type="submit" class="btn btn-p"><i class="fas fa-arrow-right"></i>Transfer to Wallet</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<!-- HOW IT WORKS -->
+<div class="card cbody" style="margin-bottom:20px;background:linear-gradient(135deg,rgba(91,127,255,.06),rgba(167,139,250,.03));border-color:rgba(91,127,255,.15)">
+  <h3 style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:800;margin-bottom:18px"><i class="fas fa-info-circle" style="color:var(--accent)"></i> How Affiliate Program Works</h3>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <div style="text-align:center;padding:16px;background:var(--bg3);border-radius:12px;border:1px solid var(--border)">
+      <div style="font-size:28px;margin-bottom:10px">🔗</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:6px">Share Your Link</div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.6">Share your unique referral link with friends on social media, WhatsApp, etc.</div>
+    </div>
+    <div style="text-align:center;padding:16px;background:var(--bg3);border-radius:12px;border:1px solid var(--border)">
+      <div style="font-size:28px;margin-bottom:10px">📅</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:6px">They Stay Active</div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.6">Your referral must login, post, and stay active for <strong style="color:var(--accent)">{{ req_days }} days</strong> on the platform.</div>
+    </div>
+    <div style="text-align:center;padding:16px;background:var(--bg3);border-radius:12px;border:1px solid var(--border)">
+      <div style="font-size:28px;margin-bottom:10px">💰</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:6px">You Earn ₽{{ "%.2f"|format(reward_per_ref) }}</div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.6">After <strong style="color:var(--green)">{{ req_days }} active days</strong>, you automatically receive <strong style="color:var(--green)">₽{{ "%.2f"|format(reward_per_ref) }}</strong> in your affiliate balance.</div>
+    </div>
+  </div>
+  <!-- Anti-fraud notice -->
+  <div style="margin-top:16px;background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.7">
+    <i class="fas fa-shield-alt" style="color:var(--red)"></i> <strong style="color:var(--red)">Fraud Prevention:</strong>
+    Same WiFi/IP fake registrations are automatically blocked. Disposable emails not allowed. Each IP can have max 2 accounts.
+    Fraudulent referrals will be disqualified and accounts banned.
+  </div>
+</div>
+
+<!-- REFERRAL LINK -->
+<div class="card cbody" style="margin-bottom:20px">
+  <h3 style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;margin-bottom:14px"><i class="fas fa-link" style="color:var(--accent)"></i> Your Referral Link</h3>
+  <div style="display:flex;gap:10px;margin-bottom:12px">
+    <input id="ref-lnk" readonly value="{{ ref_link }}" class="fc" style="flex:1;font-size:13px">
+    <button onclick="copyRef()" class="btn btn-p btn-sm"><i class="fas fa-copy"></i>Copy</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="https://wa.me/?text=Join%20ZF%20Social%20and%20earn%20real%20Rubles!%20{{ ref_link|urlencode }}" target="_blank" class="btn btn-g btn-sm" style="background:#25d366;color:#fff;border-color:#25d366"><i class="fab fa-whatsapp"></i>WhatsApp</a>
+    <a href="https://t.me/share/url?url={{ ref_link|urlencode }}&text=Join%20ZF%20Social!" target="_blank" class="btn btn-g btn-sm" style="background:#0088cc;color:#fff;border-color:#0088cc"><i class="fab fa-telegram"></i>Telegram</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={{ ref_link|urlencode }}" target="_blank" class="btn btn-g btn-sm" style="background:#1877f2;color:#fff;border-color:#1877f2"><i class="fab fa-facebook"></i>Facebook</a>
+    <button onclick="copyRef()" class="btn btn-g btn-sm"><i class="fas fa-link"></i>Copy Link</button>
+  </div>
+  <div style="margin-top:10px;font-size:12px;color:var(--text3)">
+    Your referral code: <strong style="color:var(--accent);font-family:monospace;font-size:14px">{{ u.ref_code }}</strong>
+  </div>
+</div>
+
+<!-- YOUR REFERRALS TABLE -->
+{% if referrals %}
+<div class="card" style="margin-bottom:20px">
+  <div style="padding:16px 20px 0"><h3 style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700">Your Referrals ({{ total_referrals }})</h3></div>
+  <table class="tbl">
+    <thead><tr><th>User</th><th>Joined</th><th>Active Days</th><th>Progress</th><th>Status</th><th>Reward</th></tr></thead>
+    <tbody>
+    {% for r in referrals %}
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:9px">
+          <div class="av av-s" style="width:34px;height:34px;border-radius:9px;font-size:13px;flex-shrink:0">
+            {% if r.avatar %}<img src="/static/uploads/{{ r.avatar }}">{% else %}{{ r.username[0].upper() }}{% endif %}
+          </div>
+          <div>
+            <a href="{{ url_for('profile', username=r.username) }}" style="font-weight:600;font-size:13px;color:var(--text)">{{ r.fullname or r.username }}</a>
+            <div style="font-size:11px;color:var(--text3)">@{{ r.username }}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--text3)">{{ r.joined_at[:10] }}</td>
+      <td>
+        <span style="font-weight:700;font-size:14px;color:{{ 'var(--green)' if r.activity_days >= req_days else 'var(--gold)' }}">{{ r.activity_days }}</span>
+        <span style="color:var(--text3);font-size:12px"> / {{ req_days }}</span>
+      </td>
+      <td>
+        <div style="background:var(--bg3);border-radius:99px;height:6px;width:120px;overflow:hidden">
+          <div style="height:100%;background:{{ 'var(--green)' if r.activity_days >= req_days else 'linear-gradient(90deg,var(--accent),#a78bfa)' }};border-radius:99px;width:{{ [r.activity_days * 100 // req_days, 100]|min }}%;transition:.3s"></div>
+        </div>
+      </td>
+      <td>
+        {% if r.paid %}
+          <span class="badge bg-g"><i class="fas fa-check"></i> Qualified</span>
+        {% elif r.activity_days >= req_days %}
+          <span class="badge bg-y">Processing</span>
+        {% else %}
+          <span class="badge bg-gr">{{ req_days - r.activity_days }} days left</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if r.paid %}
+          <span style="font-weight:700;color:var(--green)">₽{{ "%.2f"|format(reward_per_ref) }}</span>
+        {% else %}
+          <span style="color:var(--text3);font-size:12px">Pending</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- EARNINGS HISTORY -->
+{% if history %}
+<div class="card">
+  <div style="padding:16px 20px 0"><h3 style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700">Affiliate Earnings History</h3></div>
+  <table class="tbl">
+    <thead><tr><th>User</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for h in history %}
+    <tr>
+      <td><a href="{{ url_for('profile', username=h.username) }}" style="color:var(--text);font-weight:600">{{ h.fullname or h.username }}</a></td>
+      <td><strong style="color:var(--green);font-size:15px">₽{{ "%.2f"|format(h.amount) }}</strong></td>
+      <td><span class="badge {{ 'bg-g' if h.status=='paid' else 'bg-y' }}">{{ h.status.title() }}</span></td>
+      <td style="font-size:12px;color:var(--text3)">{{ h.earned_at[:16] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+</div>
+<script>
+function copyRef(){
+  document.getElementById('ref-lnk').select();
+  document.execCommand('copy');
+  showToast('Referral link copied! 🎉');
+}
+</script>
+{% endblock %}

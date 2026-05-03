@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Search — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:820px;margin:0 auto;padding:20px 20px 80px">
+<div class="page-hd"><h1>🔍 Search</h1></div>
+<form action="{{ url_for('search') }}" method="GET" style="margin-bottom:24px;display:flex;gap:10px">
+  <div style="flex:1;position:relative">
+    <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3)"></i>
+    <input class="fc" name="q" value="{{ q }}" placeholder="Search people, posts, groups..." style="padding-left:40px">
+  </div>
+  <button type="submit" class="btn btn-p"><i class="fas fa-search"></i>Search</button>
+</form>
+{% if q %}
+  {% if users %}
+  <h3 style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text2)"><i class="fas fa-users" style="color:var(--accent)"></i> People</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px">
+    {% for usr in users %}
+    <div class="card cbody" style="text-align:center;padding:20px 14px">
+      <div class="av av-s" style="width:56px;height:56px;border-radius:16px;font-size:22px;margin:0 auto 10px">
+        {% if usr.avatar %}<img src="/static/uploads/{{ usr.avatar }}">{% else %}{{ usr.username[0].upper() }}{% endif %}
+      </div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:2px">{{ usr.fullname or usr.username }}</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:10px">@{{ usr.username }}</div>
+      <a href="{{ url_for('profile', username=usr.username) }}" class="btn btn-o btn-xs btn-bl">View Profile</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if posts %}
+  <h3 style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text2)"><i class="fas fa-stream" style="color:var(--green)"></i> Posts</h3>
+  {% for p in posts %}
+  <div class="post-card" style="margin-bottom:10px">
+    <div class="ph">
+      <div class="av av-s" style="width:36px;height:36px;border-radius:10px;font-size:14px">
+        {% if p.avatar %}<img src="/static/uploads/{{ p.avatar }}">{% else %}{{ p.username[0].upper() }}{% endif %}
+      </div>
+      <div class="pmeta"><div class="pname"><a href="{{ url_for('profile',username=p.username) }}" style="color:var(--text)">{{ p.username }}</a></div><div class="ptime">{{ p.created_at[:16] }}</div></div>
+    </div>
+    <div class="pb"><p>{{ p.content[:200] }}{% if p.content|length > 200 %}...{% endif %}</p></div>
+    <div style="padding:8px 16px"><a href="{{ url_for('view_post',pid=p.id) }}" style="font-size:13px;color:var(--accent);font-weight:600">View post →</a></div>
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if groups %}
+  <h3 style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text2)"><i class="fas fa-users" style="color:var(--purple)"></i> Groups</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+    {% for g in groups %}
+    <div class="card cbody" style="display:flex;align-items:center;gap:12px">
+      <div class="av av-s" style="width:44px;height:44px;border-radius:12px;font-size:18px;flex-shrink:0">{{ g.name[0].upper() }}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ g.name }}</div><div style="font-size:11px;color:var(--text3)">{{ g.privacy.title() }}</div></div>
+      <a href="{{ url_for('view_group',gid=g.id) }}" class="btn btn-o btn-xs">View</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if not users and not posts and not groups %}
+  <div class="card cbody" style="text-align:center;padding:48px;color:var(--text3)">
+    <i class="fas fa-search" style="font-size:40px;opacity:.2;margin-bottom:14px;display:block"></i>
+    <p>No results found for "{{ q }}"</p>
+  </div>
+  {% endif %}
+{% else %}
+<div class="card cbody" style="text-align:center;padding:48px;color:var(--text3)">
+  <i class="fas fa-search" style="font-size:40px;opacity:.2;margin-bottom:14px;display:block"></i>
+  <p>Search for people, posts or groups</p>
+</div>
+{% endif %}
+</div>
+{% endblock %}

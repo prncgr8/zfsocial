@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ group.name }} — ZF Social{% endblock %}
+{% block content %}
+<div style="max-width:820px;margin:0 auto;padding:0 0 80px">
+<div style="height:190px;background:linear-gradient(135deg,#1a1f38,#2a1640,#0d1c28);border-radius:16px 16px 0 0;overflow:hidden;position:relative">
+  {% if group.cover %}<img src="/static/uploads/{{ group.cover }}" style="width:100%;height:100%;object-fit:cover">{% endif %}
+</div>
+<div class="card" style="border-radius:0 0 16px 16px;border-top:none">
+  <div style="padding:20px 24px 16px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2 style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:900;margin-bottom:4px">{{ group.name }}</h2>
+      <div style="font-size:13px;color:var(--text3)">{{ group.member_count }} members · {{ group.privacy.title() }} · by {{ group.owner_name }}</div>
+      {% if group.description %}<p style="font-size:14px;color:var(--text2);margin-top:8px">{{ group.description }}</p>{% endif %}
+      <div style="display:flex;gap:-4px;margin-top:12px;align-items:center">
+        {% for m in members[:6] %}
+        <div class="av av-s" style="width:28px;height:28px;border-radius:8px;font-size:11px;border:2px solid var(--card);margin-left:{% if not loop.first %}-6px{% else %}0{% endif %}">
+          {% if m.avatar %}<img src="/static/uploads/{{ m.avatar }}">{% else %}{{ m.username[0].upper() }}{% endif %}
+        </div>
+        {% endfor %}
+        {% if group.member_count > 6 %}<span style="font-size:12px;color:var(--text3);margin-left:8px">+{{ group.member_count-6 }} more</span>{% endif %}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      {% if is_member %}
+      <a href="{{ url_for('leave_group', gid=group.id) }}" class="btn btn-g btn-sm" onclick="return confirm('Leave group?')"><i class="fas fa-sign-out-alt"></i>Leave</a>
+      {% else %}
+      <a href="{{ url_for('join_group', gid=group.id) }}" class="btn btn-p btn-sm"><i class="fas fa-user-plus"></i>Join Group</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div style="padding:16px 0">
+  {% if is_member %}
+  <div class="compose-card">
+    <form method="POST" action="{{ url_for('group_post', gid=group.id) }}" enctype="multipart/form-data">
+      <div class="compose-top">
+        <div class="av av-r" style="width:42px;height:42px;font-size:16px">
+          {% if u.avatar %}<img src="/static/uploads/{{ u.avatar }}">{% else %}{{ u.username[0].upper() }}{% endif %}
+        </div>
+        <textarea name="content" class="fc" placeholder="Write something in {{ group.name }}..." rows="2" style="border-radius:12px;resize:none;background:var(--bg3)"></textarea>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);margin-top:10px">
+        <label class="btn btn-g btn-sm" style="cursor:pointer"><i class="fas fa-image" style="color:var(--green)"></i>Photo<input type="file" name="image" accept="image/*" style="display:none"></label>
+        <button type="submit" class="btn btn-p btn-sm"><i class="fas fa-paper-plane"></i>Post</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% for p in posts %}
+  <div class="post-card" style="margin-bottom:14px">
+    <div class="ph">
+      <a href="{{ url_for('profile', username=p.username) }}" class="av av-s" style="width:44px;height:44px;border-radius:13px;font-size:18px">
+        {% if p.avatar %}<img src="/static/uploads/{{ p.avatar }}">{% else %}{{ p.username[0].upper() }}{% endif %}
+      </a>
+      <div class="pmeta">
+        <div class="pname"><a href="{{ url_for('profile', username=p.username) }}" style="color:var(--text)">{{ p.fullname or p.username }}</a>{% if p.is_verified %}<i class="fas fa-check-circle vbadge"></i>{% endif %}</div>
+        <div class="ptime">{{ p.created_at[:16] }}</div>
+      </div>
+    </div>
+    <div class="pb">{% if p.content %}<p>{{ p.content }}</p>{% endif %}</div>
+    {% if p.image %}<img src="/static/uploads/{{ p.image }}" class="post-img" loading="lazy">{% endif %}
+    <div class="post-acts">
+      <button class="pab {{ 'liked' if p.my_react }}" onclick="gReact({{ p.id }},this)"><i class="fas fa-thumbs-up"></i><span id="glc-{{ p.id }}">{{ p.like_count }}</span></button>
+      <a href="{{ url_for('view_post', pid=p.id) }}" class="pab"><i class="fas fa-comment-alt"></i>{{ p.comment_count }}</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card cbody" style="text-align:center;padding:40px;color:var(--text3)">
+    <i class="fas fa-stream" style="font-size:36px;opacity:.2;margin-bottom:12px;display:block"></i>
+    <p>No posts yet. {% if is_member %}Be the first to post!{% else %}Join to post.{% endif %}</p>
+  </div>
+  {% endfor %}
+</div>
+</div>
+<script>
+async function gReact(pid,btn){
+  const r=await fetch('/like/'+pid,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'like'})});
+  const d=await r.json();
+  document.getElementById('glc-'+pid).textContent=d.count;
+  btn.classList.toggle('liked',d.action!=='unliked');
+}
+</script>
+{% endblock %}
